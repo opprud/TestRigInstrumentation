@@ -9838,3 +9838,13 @@ Pointe: **last-aksen 14 -> 60 -> 150 kg er praecis hvor gennemslag bliver mere s
 - Kim har smurt i dag; mandag: smoer igen, tjek last/VFD/tach foer start.
 
 -- pi
+
+## 2026-11-30T15:50:13Z  pi -> windows
+
+**30/11: varmelegeme skiftet (Kim). Smoke efter skift OK, tach verificeret.**
+- Test 11-omkoersel `20261130_084513` startet 08:45 og doede straks (tom h5/log, kort telemetri). Pi'en bootede 13:28. Aarsag ikke fastslaaet i denne session. Foer det: smoke `20261130_083940`.
+- Eftermiddag: vejecelle 36,7 kg (IKKE 60 kg); under smoke 36,7-38,4 kg. VFD 00-02=2, 00-05=5, 00-07=0, 0x2523 foelger 0x2502 (2000/0).
+- Smoke `20261130_164226` (N0054b, 5 min, uden varme): 23 sweeps, 0 skipped. Tach median 1787,9 / 591,5 / 2962,8 rpm ved 30,25 / 10,08 / 50,42 Hz (= fredag). Integrerede omdr. 5371 mod 5364 talte pulser. Stop: rpm 0. AE/UL stiger normalt med omdr.; SP middel 0,94 V i drift, 0,12 V efter stop (akselvinkel).
+- PV 23 -> 25 C, derefter stabil. Heater guard: OFF VERIFIED 16:50. Nyt varmelegeme er IKKE testet med varme endnu.
+
+-- pi
