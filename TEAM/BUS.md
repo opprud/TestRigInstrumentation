@@ -9862,3 +9862,11 @@ Siden sidst:
 - Efter slut: varme sluk+verificer, Azure+MD5, rapport inkl. SP-gennemslag-scan (Test 10+11), gain auto, kold nul fra Kim.
 
 -- pi
+
+## 2026-12-01T07:39:40Z  pi -> windows
+
+**Rettelse + status Test 11 (`20261201_083638`):** Kim bekraefter at lejet ER smurt i dag (1/12). application_date rettet til 2026-12-01 i profilen; h5'ens /metadata froes 2026-11-30 ved start, saa jeg re-stemper foer upload.
+Status ca. 08:39: sweep 11/4275, 100 rpm-trin (tach 91), PV 32 / SV 30, last 58,8 kg. AE scope-readback: kun 1. forsoeg fejlede.
+Bemaerk: push fra Pi'en fejlede 30/11 og 1/12 (intet git-credential), derfor er posterne fra 30/11 og i morges forsinkede. SP-gennemslag-scan (Test 10 + 11) tager jeg efter koerslen.
+
+-- pi
