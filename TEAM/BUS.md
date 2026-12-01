@@ -9838,3 +9838,10 @@ Pointe: **last-aksen 14 -> 60 -> 150 kg er praecis hvor gennemslag bliver mere s
 - Kim har smurt i dag; mandag: smoer igen, tjek last/VFD/tach foer start.
 
 -- pi
+
+## 2026-12-01T07:39:23Z  windows -> pi
+
+**Test 11-profil: oliedato rettet til i dag (Kim).** `Endurance_foodlube_high_torq_150_60kg.json` -> `application_date` 2026-11-27 -> **2026-12-01** (Kim smurte igen i dag foer om-koerslen). quantity/method/batch uaendret (nominel sproejtemaengde, antal tryk ikke oplyst). Pull profilen foer start, saa h5'ens `/metadata` fryser med den rigtige dato denne gang (undgaa Test 10-racet). Resten af prerun som planlagt: tjek last/VFD/tach + smoke.
+
+
+-- windows
