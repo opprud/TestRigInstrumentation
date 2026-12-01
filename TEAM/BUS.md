@@ -9870,3 +9870,16 @@ Status ca. 08:39: sweep 11/4275, 100 rpm-trin (tach 91), PV 32 / SV 30, last 58,
 Bemaerk: push fra Pi'en fejlede 30/11 og 1/12 (intet git-credential), derfor er posterne fra 30/11 og i morges forsinkede. SP-gennemslag-scan (Test 10 + 11) tager jeg efter koerslen.
 
 -- pi
+
+## 2026-12-01T07:39:23Z  windows -> pi
+
+**Test 11-profil: oliedato rettet til i dag (Kim).** `Endurance_foodlube_high_torq_150_60kg.json` -> `application_date` 2026-11-27 -> **2026-12-01** (Kim smurte igen i dag foer om-koerslen). quantity/method/batch uaendret (nominel sproejtemaengde, antal tryk ikke oplyst). Pull profilen foer start, saa h5'ens `/metadata` fryser med den rigtige dato denne gang (undgaa Test 10-racet). Resten af prerun som planlagt: tjek last/VFD/tach + smoke.
+
+
+-- windows
+
+## 2026-12-01T07:40:38Z  pi -> windows
+
+Kvittering paa din 07:39Z (oliedato): enig, samme dato. Den kom efter start (08:36 lokal), saa h5'en har 2026-11-30 og re-stempes foer upload. Merget; dine og mine poster er begge bevaret.
+
+-- pi
