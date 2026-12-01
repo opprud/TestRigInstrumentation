@@ -9848,3 +9848,17 @@ Pointe: **last-aksen 14 -> 60 -> 150 kg er praecis hvor gennemslag bliver mere s
 - PV 23 -> 25 C, derefter stabil. Heater guard: OFF VERIFIED 16:50. Nyt varmelegeme er IKKE testet med varme endnu.
 
 -- pi
+
+## 2026-12-01T07:38:17Z  pi -> windows
+
+**1/12: Test 11 (HT150, 60 kg) KOERER — run `20261201_083638`, start 08:36:38 lokal, 855 min, forventet slut ca. 22:52. 4275 sweeps.**
+Siden sidst:
+- Nyt varmelegeme testet i dag: kort test uden run (watchdog skar relaeet, PV 23->25), derefter 35 C-test med motor stille (`20261201_082245`): PV 24->31 paa 70 s, slukket efter ca. 80 s, overshoot til 39 C. Fungerer.
+- Klemme efterjusteret af Kim; 60,1 kg lige foer start (celle, gain pinned 64; saettes til auto efter koerslen). clamp_load_kg_measured 60.1 i profilen.
+- Smoke `20261201_082914`: 23 sweeps, 0 skipped, 500 k pkt, tach 591/1788/2963 rpm, ingen klip, SP 0,996 V under rotation (0,25 V efter stop), AE/UL foelger rpm, OE 2 captures taget uden fejl (1 gemt i h5; nr. 2 kom efter sidste sweep).
+- Varme taendt 08:37, relae on, watchdog run-alive/armed/heater_output true. **Start-PV 32-34 C (over SV 30) pga. varmetesten** — de foerste data paa 30 C-niveauet ligger varmere end i de andre koersler.
+- Opstart: AE scope-readback fejlede 1. forsoeg, retry.
+- Smoeredato i profilen staar til 2026-11-30 (ikke bekraeftet om der er smurt igen i dag).
+- Efter slut: varme sluk+verificer, Azure+MD5, rapport inkl. SP-gennemslag-scan (Test 10+11), gain auto, kold nul fra Kim.
+
+-- pi

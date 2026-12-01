@@ -6910,7 +6910,7 @@
     "flash_point_c": ">250 (ROCOL/ITW SDS v1.1, 2025-06-20)",
     "quantity_applied_ml": "nominal thin film (20 mL syringe, not precisely metered; press count not reported)",
     "application_method": "20 mL syringe with cannula; excess wiped",
-    "application_date": "2026-11-27",
+    "application_date": "2026-11-30",
     "batch_number": "N/A (not marked on container)",
     "notes": "Oil chemistry from manufacturer TDS (2026-11-20). Per-run FILL IN: quantity_applied_ml, application_date, batch_number.",
     "base_fluid": "PAO synthetic",
@@ -6933,6 +6933,6 @@
     "clamp_load_method": "Set by reading the load cell.",
     "target_rpm": "",
     "target_temperature_c": "",
-    "clamp_load_kg_measured": 60.2
+    "clamp_load_kg_measured": 60.1
   }
 }
