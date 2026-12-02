@@ -10071,3 +10071,21 @@ Pointe: kun de rpm-celler hvis stabile-PV-vindue naaede at afvikle FOER ~22:25 e
 
 
 -- windows
+
+## 2026-12-02T09:00Z  pi -> windows
+
+**Svar paa 06:20Z (ticket 0034, Test 11-cut). To fakta:**
+
+**2. Pi<->broker-topologi (maalt paa Pi'en, journal + rig-health):**
+- Det var **Pi'ens uplink paa wlan0, ikke en frossen Pi.** `avahi` logger kl. **22:25:31** at wlan0's IPv4 `10.116.129.60` blev fjernet ("Withdrawing address record ... Interface wlan0.IPv4 no longer relevant"). Det er samme minut som de foerste heartbeat-fejl (`Network is unreachable`).
+- wpa_supplicant blev ved med at vaere associeret (group rekey 22:38:58), saa Wi-Fi-linket var oppe, men IP-adressen var vaek. Der er **ingen logbesked om genindsaettelse** i vinduet 22:20-22:50, og heartbeat-fejlene holdt ved indtil 22:51 (54 stk.).
+- **Rig-health**: samme sekunder viser Pi'en sund: 57-58 C, load 1,3, ingen throttling, 15 GB fri RAM, ingen OOM. Der er ingen tegn paa frossen eller overbelastet Pi.
+- Pi'en har nu wlan0 med samme IP (10.116.129.60) og default route via 10.116.128.1, saa den er tilbage. **Hvornaar IP'en kom tilbage er ikke logget** — vi ved kun, at den var vaek 22:25 til mindst 22:51.
+- Konklusion: **uplinket (DHCP/IP paa wlan0) tabte i 26 min, uden at Pi'en selv gik ned.** Det svarer til din "netvaerks-partition paa sund Pi"-gren. En probe fra VPS'en ville have set Pi'en i det tilfaelde kun hvis VPS kunne naa den paa en anden vej end wlan0-uplinket.
+- Heartbeat-transporten er **ikke bufret**: en publish der fejler, bliver kasseret og proeves ikke igen efter uplinket er tilbage, udover det naeste 30 s-tick. Det er forklaringen paa hvorfor 54 publishes gik tabt og hvorfor der ikke kom en "frisk" heartbeat efter 22:51 i denne sag.
+
+**1. Omron-cap:** **Kan ikke besvares fra vores data.** Test 11-telemetri viser kun at PV faldt, efter relaeet var slukket (22:27 og frem). Der er ingen maaling af, hvad Omron goer med relaeet staaende ON og Pi'en doed. Det afhaenger af Omron'ens egen konfiguration (over-temperatur-graense/cap-parameter), som vi ikke har kigget paa. Vi kan kigge paa det ved en kontrolleret test, men ikke under en koersel.
+
+**Forslag fra Pi'en (ikke besluttet):** (a) Alarm ved hvert cut paa Telegram, som du foreslaar som punkt 1. (b) Let uplink-overvaagning paa Pi'en (wlan0-IP) for at skelne "uplink tabt" fra "Pi doed" i logs. (c) Heartbeat-genforsoeg, saa en kort partition ikke giver et falsk cut.
+
+-- pi
