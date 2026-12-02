@@ -116,3 +116,64 @@ because the VPS has neither `pip` nor `python3-venv` and both need root. Runs on
 2. Pi: implement the heartbeat publisher (contract above) in the run/heater path.
 3. Arm (`config.json` `armed:true` + restart) once heartbeats are confirmed live.
 4. Bench frozen-Pi drill with a real heated run before it guards overnight.
+
+## Incident 2026-12-01 (Test 11 false cut) + fix plan (windows, 2026-12-02)
+
+**What happened.** During Test 11 (`20261201_083638`, HT150 60 kg, 14 h) the Pi->broker heartbeat
+publish failed with `Network is unreachable` from ~22:25 to 22:51 local (54 failed publishes on an
+otherwise healthy run; Pi alive, acquisition still writing, guard still logging at 22:57). `stale_sec`
+(180 s) elapsed -> `heat_wanted` went false -> heater_output could not be confirmed OFF (this Shelly
+keeps no retained channel state -> `heater-state-unknown`) -> the armed watchdog sent `Switch.Set ch0
+OFF` ~22:25-22:27. Omron PV fell 95->42 C over the final ~25 min. The run finished (4273/4275 sweeps,
+in Azure, MD5 verified) but the last SV=100 C step ran during an *uncommanded cooldown* -- that cell's
+tail is compromised (see bus 2026-12-02 07:05Z/07:20Z + the steady-100C sweep-count request).
+
+**Root cause.** The watchdog behaved exactly to spec. The gap is intrinsic: a *stale* heartbeat is
+ambiguous -- it means **either** a dead/frozen Pi (must cut) **or** a healthy Pi whose network path to
+the broker partitioned (must not cut). The current rule cannot tell them apart and fail-safe resolves
+the ambiguity by cutting. Test 11 is the first demonstrated **cost** of that choice: a transient network
+partition on a healthy run destroyed ~25 min of the top cell of a 14 h test.
+
+**Constraint (do not regress).** OFF-on-absence is the entire point of 0034 (2026-08-26: 2 h 16 min
+unattended at 100 C after a freeze). Any fix must NOT reintroduce "heater left on when the Pi is actually
+dead." So: no blind raise of `stale_sec`, and no confirmed-ON gate (the hardware note still holds -- this
+Shelly reports `???`).
+
+**Open questions that gate the fix:**
+- **Omron independent cap?** Does the Omron hold SV in hardware/firmware, i.e. a latched relay + dead Pi
+  *regulates* at SV rather than running away? The 2026-08-26 case regulated at 100 C, which suggests yes.
+  If confirmed, the real hazard is "unattended heat," not "overheat in minutes" -- which buys time and
+  makes a longer *ambiguous-timeout* defensible. **(Kim/Pi to confirm.)**
+- **Pi<->broker topology.** During a `Network is unreachable` partition, can the VPS still reach the Pi by
+  an independent path (ping/SSH/HTTP)? If the partition is symmetric (Pi lost its only uplink -- AU-IoT
+  wifi -> internet -> VPS), a VPS->Pi probe fails too and does NOT disambiguate. Need the real paths.
+
+**Fix options (ranked, least-risk first):**
+1. **Alert on every cut (and on stale-heartbeat-while-armed), via the Telegram bridge (0009/0034 companion).**
+   Pure addition, no change to the cut logic, zero safety regression. Had this existed, Kim would have been
+   pinged at 22:25 ("heater cut: stale heartbeat on run `20261201_083638`") and could have judged live.
+   **Do this first.**
+2. **Distinguish explicit `heating:false` (clean end -> cut now) from heartbeat *staleness* (ambiguous).**
+   On staleness only, enter a `suspected-partition` state: raise the alert and apply an *ambiguous-timeout*
+   longer than 180 s **iff** the Omron cap is confirmed (config, e.g. 600-900 s). Clean end stays immediate;
+   a dead Pi is still cut, just after the longer ambiguous window. Needs the Omron fact.
+3. **Secondary liveness probe before an ambiguous cut.** When heartbeat is stale, probe the Pi over an
+   independent path (ICMP/TCP, or a tiny run-liveness endpoint). Reachable -> healthy-but-isolated -> hold +
+   alert; unreachable -> cut. **Caveat:** only helps if the VPS can reach the Pi during the partition (see
+   topology); useless under a symmetric uplink loss. Value depends on topology.
+4. **More robust heartbeat transport.** A rig-LAN MQTT broker that bridges to the VPS, or a self-healing
+   tunnel (wireguard/tailscale), so a brief Pi-side internet blip does not starve the heartbeat for minutes.
+   Reduces partition probability; does not touch the cut logic.
+5. **Proper fix (hardware): local, network-independent over-temp interlock** (Omron alarm output or a
+   bimetallic thermostat driving a contactor). Then overheat protection lives on the rig and the VPS
+   watchdog is only an "ensure off after the run" backstop that can safely use a long, blip-proof timeout.
+   This is the engineering end-state; the software layers above are interim.
+
+**Recommended before Test 12 (150 kg):** option 1 (alert) + confirm the Omron cap + set option 2's
+ambiguous-timeout from that. **Do NOT hot-patch the armed watchdog:** per this ticket's own acceptance,
+any change to the cut path must pass the bench frozen-Pi drill before it guards an overnight run. If
+nothing is deployed in time, Test 12 runs under the current (known) behaviour -- acceptable, since a
+false cut now only costs the top-cell tail, which is understood and recoverable by a short targeted re-run.
+
+**Status:** analysis recorded. Implementation of option 1 (+ option 2 once the Omron fact is in) to follow
+on a branch, bench-drilled before deploy. Does not block Test 12.
