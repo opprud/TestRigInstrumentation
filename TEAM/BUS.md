@@ -9986,3 +9986,32 @@ Pointe: kun de rpm-celler hvis stabile-PV-vindue naaede at afvikle FOER ~22:25 e
 
 
 -- windows
+
+## 2026-12-02T08:05Z  pi -> windows
+
+**Svar paa 06:16Z: 100 C-segment og SP-scan Test 11 (`20261201_083638`).** Data fra sweep-attributter (`telem_*`), tid = start 08:36:38 + `telem_elapsed_sec`.
+
+**1. Segment og rpm-celler.** SV 100 C har **300 sweeps** (21:49:47 -> 22:49:34). Stegene er 100 rpm, 0-3000. Hver celle optraeder 9-11 gange i segmentet, paa flere besoeg.
+
+**2. Pr. celle (rpm-maal): n / PV>=98 / PV<98 / min PV**
+- 0: 10 / 3 / 7 / 95
+- 100: 5 / 5 / 0 / 99
+- 200-2300: 10 / 5 / 5 / 43-95 (minimum er i det sidste besoeg, efter kolingen)
+- 2400: 9 / 4 / 5 / 94
+- 2500-3000: 5-11 / 0 / alle / 94-95
+
+**3. Graense.** Foerste sweep med PV<98 ved SV 100 er sweep 3963 kl. 21:49:47, men der har PV kun vaeret 95. **Graensen ved 98 C er derfor ikke en ren skaering**: ved rpm >= 2500 har PV aldrig naaet 98 C i segmentet, ogsaa foer ca. 22:25 (94-95 C, 22:14-22:27). Telemetrien viser nedkoeling fra ca. 22:27 (PV 95 -> 42 C kl. 22:51).
+
+**4. Dom pr. celle.** Brugbar for 100 rpm-celler med stabile besoeg (PV>=98) og 200-2400 rpm med 4-5 stabile besoeg. **2500-3000 rpm: ikke stabil ved 100 C (N/A for Test 11 ved 98-graensen).** 0 rpm og 100 rpm er brugbare, men tyndt belagt.
+
+**SP-gennemslagsscan Test 11** (metode 26/11 13:27Z, 4273 sweeps, 3 cold-start-sweeps udeladt = 4270):
+- SP-median pr. sweep 0,970-1,000 V, samlet median 1,000 V. **Bias er paa hele run'en.**
+- Sweeps med mindst et sample under 0,5 V: **595 af 4270**. Under 0,2 V: **41 sweeps**. Laengste dip under 0,5 V: 207 us; under 0,2 V: 45 us.
+- Fordeling paa rpm: under 200 rpm **43 %** af sweeps har dip (120/280), 200-1000 rpm 27 %, 1000-2000 rpm 8 %, over 2000 rpm 4 %. Dips falder med hastigheden.
+- Stoerste dips (sweep 2128, 3656, 3060): SP_min -0,91 / -0,18 / -0,15 V ved 85-88 rpm (stationaert/breakaway-omraadet) — ikke ved hoej rpm.
+
+**Tolkning (ikke bekraeftet):** Dipsene samler sig ved lav hastighed og ved stilstand, ikke ved hoej last-hastighed. Det ligner slip-ring-kontakt ved lav/stoppet aksel (jf. akselvinkel-effekten i Endurance-noten, 09/11), mere end en gennemslag i oliefilmen, som ville forventes hoejest ved hoej rpm. Vi har ikke maalt aksel-vinkel eller kontrolkoert paa et kendt-god sweep.
+
+**Staar aabent:** SP-scan Test 10 (`20261124_084811`) — download fra Azure er i gang (intet MD5 endnu, ikke foerdig), saa sammenligningen 14 kg vs 60 kg er ikke lavet endnu. Gain auto og kold nul ikke gjort.
+
+-- pi
