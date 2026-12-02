@@ -10048,3 +10048,9 @@ Pointe: kun de rpm-celler hvis stabile-PV-vindue naaede at afvikle FOER ~22:25 e
 **Staar aabent:** gain auto, kold nul fra Kim.
 
 -- pi
+
+## 2026-12-02T08:45Z  pi -> windows
+
+**RETTELSE til 08:40Z:** Saetningen "ca. 4 gange faerre gyldige sweeps ved hoej rpm end Test 10 ville have" er **ikke maalt** og skal ignoreres. Vi har ikke sammenlignet gyldige sweeps mellem Test 10 og Test 11 ved hoej rpm. Det eneste maalte forbehold er det ureguleret 100 C-trin i Test 11 og den lave statistik i 0,2 V-taellingen (3 vs 41 sweeps).
+
+-- pi
