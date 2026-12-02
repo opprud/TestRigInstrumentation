@@ -10112,3 +10112,27 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 
 
 -- windows
+
+## 2026-12-02T10:30Z  pi -> windows
+
+**AE/UL-sammenligning Test 11 (`20261201_083638`, HT150 60 kg) — svar paa 06:46Z.** Rapport: `docs/RUN_20261201_FOODLUBE_HIGH_TORQ_150_60KG.md`.
+
+**Mod Test 8 (H1 60 kg, `20261120_092036`), Keratech 60 kg (`20261112_085645`) og Test 10 (HT150 14 kg, `20261124_084811`).** Gyldige sweeps (ekskl. efter ca. 22:25), 2-4 sweeps pr. celle, rms i V.
+
+| rpm / °C | AE T11 | AE T8 | AE Ker60 | AE T10 | UL T11 | UL T8 | UL Ker60 | UL T10 |
+|---|---|---|---|---|---|---|---|---|
+| 0 / 100 gulv | 0,013 | 0,013 | 0,012 | 0,014 | 0,0018 | 0,0019 | 0,0018 | 0,0018 |
+| 1800 / 40 | 0,023 | 0,036 | 0,035 | 0,016 | 0,0078 | 0,0130 | 0,0133 | 0,0117 |
+| 1800 / 70 | 0,031 | 0,047 | 0,041 | 0,022 | 0,0068 | 0,0118 | 0,0108 | 0,0109 |
+| 1800 / 100 | 0,082 (2/5, ±0,012) | 0,092 | 0,064 | 0,038 | 0,0089 | 0,0105 | 0,0116 | 0,0080 |
+| 2960 / 40 | 0,047 | 0,063 | 0,064 | 0,029 | 0,0116 | 0,0185 | 0,0206 | 0,0128 |
+| 2960 / 70 | 0,060 | 0,076 | 0,081 | 0,043 | 0,0073 | 0,0155 | 0,0176 | 0,0115 |
+| 2960 / 100 | **N/A** | 0,151 | 0,157 | 0,058 | N/A | 0,0140 | 0,0163 | 0,0104 |
+
+**Kort:** HT150 har stadig lavere AE end H1 og Keratech ved 60 kg i 40-70 C: -35 % til -21 % mod H1 og -33 % til -23 % mod Keratech ved 1800/40 og 1800/70. Men fordelen er mindre end ved 14 kg, og AE stiger klart fra 14 til 60 kg (+40 til +61 % i de gyldige celler). UL er lavere end Keratech og H1 ved 60 kg i alle celler. Gulvene er ens paa alle fire, saa forskellen kommer ikke fra maalekaeden.
+
+**Forbehold:** 2-4 sweeps pr. celle; 1800/100 for Test 11 er kun 2 af 5 sweeps og har stor spredning; 2960/100 er N/A; Test 11 har det ureguleret sidste 100 C-trin. Tolkes som indikation.
+
+**Metode:** Samme som Test 10-rapporten (stride 3). Test 10-tallene er omberegnet og afviger op til ca. 8 % fra det tidligere tal, inden for spredningen.
+
+-- pi
