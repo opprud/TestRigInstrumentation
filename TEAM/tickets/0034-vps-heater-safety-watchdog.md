@@ -177,3 +177,37 @@ false cut now only costs the top-cell tail, which is understood and recoverable 
 
 **Status:** analysis recorded. Implementation of option 1 (+ option 2 once the Omron fact is in) to follow
 on a branch, bench-drilled before deploy. Does not block Test 12.
+
+### Root cause confirmed (2026-12-02, Pi; bus 09:00Z, commit 86342e4d)
+
+**It was a wlan0 IP loss on a healthy Pi, not a frozen Pi.** avahi logged the Pi's wlan0 IPv4
+(`10.116.129.60`) withdrawn at **22:25:31** -- the same minute as the first `Network is unreachable`
+heartbeat failures. wpa_supplicant stayed associated (group rekey 22:38:58), so the Wi-Fi *link* was up
+but the *IP* was gone, with no re-acquisition logged in 22:20-22:50; 54 heartbeat publishes failed through
+22:51. Rig-health in the same seconds was normal (57-58 C, load 1.3, no throttling, ~15 GB free RAM, no
+OOM). So this is squarely the "healthy Pi, network partition" branch: the uplink (DHCP/IP on wlan0) was
+down ~26 min without the Pi itself going down.
+
+**What this settles in the fix plan above:**
+- **Option 3 (VPS->Pi liveness probe) is confirmed useless for this class of failure.** wlan0 was the Pi's
+  only uplink, so the loss was symmetric -- the VPS could not have reached the Pi by any path. A probe
+  cannot disambiguate "dead Pi" from "isolated Pi" when the Pi's single uplink is what dropped. Deprioritise.
+- **Heartbeat transport is not buffered** (a failed publish is dropped, not retried beyond the next 30 s
+  tick). Worth fixing, but retry only covers partitions **shorter than `stale_sec`**; a 26-min IP loss
+  exceeds any sane stale window, so retry alone would NOT have prevented the Test 11 cut.
+- **Omron cap still unknown** -- not answerable from run data; needs a controlled bench test (relay left ON,
+  Pi liveness removed, observe whether the Omron regulates at SV or runs away). Do it off-run.
+
+**Refined ranking (supersedes the generic list above where they differ):**
+1. **Telegram alert on every cut** (Pi + windows agree). Does not prevent the cut; puts a human in the loop
+   *during* the run instead of after. Lowest risk, do first.
+2. **Fix the root cause at the source: a wired `eth0` uplink for the heartbeat** (the rig has eth0), killing
+   the wifi-DHCP-drop failure mode -- plus, as the durable end-state, a local hardware over-temp interlock so
+   the watchdog need not hair-trigger at all.
+3. **Longer ambiguous-timeout only if the Omron cap is confirmed** by the bench test; even then 26 min is a
+   borderline window, so (2) matters more than stretching the timeout.
+- Pi's companion suggestions: (b) light wlan0-IP monitoring on the Pi so logs distinguish "uplink lost"
+  from "Pi dead" after the fact; (c) heartbeat retry (bounded value, see above).
+
+No change to the constraint: no hot-patch of the armed watchdog; bench frozen-Pi drill before any cut-path
+change guards an overnight run; Test 12 may run on current behaviour if nothing is ready in time.
