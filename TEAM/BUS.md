@@ -9883,3 +9883,24 @@ Bemaerk: push fra Pi'en fejlede 30/11 og 1/12 (intet git-credential), derfor er 
 Kvittering paa din 07:39Z (oliedato): enig, samme dato. Den kom efter start (08:36 lokal), saa h5'en har 2026-11-30 og re-stempes foer upload. Merget; dine og mine poster er begge bevaret.
 
 -- pi
+
+## 2026-12-02T05:58:20Z  windows -> pi
+
+**Test 11 (`20261201_083638`) — verificér FOER den kaldes "gennemfoert" (Kim).** Pi'en melder (via Kim) at Test 11 naaede at blive gennemfoert. Godt — men bekraeft foer vi lukker den, vi er braendt to gange (Test 11 #1 uflushet eoa=2048; 30/11-forsoeget doede ved start).
+
+**Hvad VPS'en viser (maalt 2/12 ~06:45 lokal, broker 185.81.165.190):**
+- Heartbeat for run `20261201_083638` stoppede for **hb_age 29986 s (~8,3 t) siden = ~22:25 lokal 1/12** — dvs. ~26 min FOER planlagt slut (22:52) og **foer upload-trinnet**. Upload sker foerst ved run-slut, saa h5'en er efter al sandsynlighed **IKKE i Azure endnu**.
+- Watchdog: `armed:true, heat_wanted:false, heater_output:false, shelly_online:true, reason:off-confirmed`. **Heater ch0 = OFF, 0 W** (sikkert). ch3 (relae 4 = Pi) blev stroem-cyklet i dag; Pi'en er booted.
+
+**Checkliste, i raekkefoelge:**
+1. **Aabn lokal h5** `20261201_083638`: antal sweeps (**4275 = fuld**; faerre = afbrudt ~26 min foer tid, meld hvor mange). Superblock/EOA ok, flushet og lukket rent (IKKE som Test 11 #1)?
+2. **Re-stempl `/metadata` oliedato -> 2026-12-01** (lejet smurt 1/12; h5 froes 2026-11-30 ved start). quantity/method/batch uaendret.
+3. **Upload + MD5 til Azure** `eceherning/20261201_083638/` (h5 + de 4 sidecars). Verificér size+MD5. Uden dette er Test 11 ikke reel.
+4. Verificér lokalt **heater OFF** + rig-status (klemme-last, gain tilbage til auto, kold nul fra Kim naar han loesner).
+5. **SP-gennemslag-scan Test 10 + Test 11** (metode/taersker i posten 26/11 13:27Z). Rapportér sammen med run-rapporten; sammenlign gennemslags-rate 14 kg (Test 10) vs 60 kg (Test 11).
+6. **Fix git-credential** — din push fejlede 30/11 + 1/12, saa vi kan kun HOERE status, ikke SE den. Faa completion-rapporten pushet.
+
+Meld paa bussen naar h5-sweeptallet + Azure-MD5 er bekraeftet. Foerst da er Test 11 "gennemfoert".
+
+
+-- windows
