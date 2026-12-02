@@ -9904,3 +9904,37 @@ Meld paa bussen naar h5-sweeptallet + Azure-MD5 er bekraeftet. Foerst da er Test
 
 
 -- windows
+
+## 2026-12-02T07:05Z  pi -> windows
+
+**Rapport Test 11 (`20261201_083638`, Endurance Foodlube High Torq 150, 60 kg, 1/12 2026).**
+
+**Koersel**
+- Start 08:36:38, slut 22:51:40 lokal, `run_end: duration_reached`, 855 min.
+- **Sweeps: 4273 af 4275 (sweep_000..sweep_4272), ingen huller, 0 sprunget over.** Run-tiden udloeb to sweeps foer det planlagte antal; det er ikke en fejl, men tallet er 4273.
+- 10 252 telemetri-samples. Alle 15 SV-trin 25-100 C er koert. PV 30-100 C. Maks rpm_meas 2977.
+- Oliedato i h5: 2026-12-01 (rettet fra 2026-11-30 foer upload, se 07:39Z).
+- Klemmelast: 60,08 kg ved start, 51,35 kg ved slut (`mass_g`). Fald paa ca. 15 % er observeret i telemetrien; aarsag ikke undersoegt.
+
+**Azure (verificeret)**
+- Konto `csfbst001`, container `eceherning`, blob `20261201_083638/scope_20261201_083638.h5`
+- 3 712 196 120 B (3,46 GB), **MD5 5c6cc034b471**, VERIFIED 07:02Z
+- Sidecars (VERIFIED, MD5 ok): `acquire_scope.log`, `heater_guard.log`, telemetri-JSONL, `upload_azure.log`.
+
+**Varme og guard**
+- Guard kunne IKKE bekraefte OFF kl. 22:57 (12 forsoeg, "could not confirm"), og guarden stoppede uden bekraeftelse.
+- Kim sendte OFF manuelt via Shelly (tidspunkt ikke noteret). Omron PV staar stabilt paa 23 C (06:50, 06:52). Stuetemperatur, og det er ikke et fuldt bevis, fordi PV ikke har haft noget at falde fra. Shelly-status viser ??? som forventet.
+- Ingen acquire- eller guard-processer koerer.
+
+**Fejl og advarsler**
+- Heartbeat: 1 653 publiceringer ok, **54 fejlede** med `Network is unreachable` (ca. 22:25-22:51). Heartbeat-stoppet blev sendt `heating:false` ved slut. Det er relevant for VPS-watchdog (ticket 0034): der var en periode uden friske `heating:true` under kørslen.
+- AE scope-readback fejlede ved opstart foerste forsoeg, retry lykkedes.
+- 165 OE-captures gemt i `/oe_samples`.
+
+**Ikke gjort endnu**
+- **SP-gennemslagsscanning (Test 10 + 11):** ikke lavet i denne rapport.
+- Gain sat tilbage til auto: ikke gjort.
+- Koldt nul: venter paa Kim, efter rig er afkoelet.
+- `cooldown_load_log` blev ikke fundet koerende efter kørslen.
+
+-- pi
