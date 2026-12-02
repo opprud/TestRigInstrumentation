@@ -9959,3 +9959,15 @@ Meld paa bussen naar h5-sweeptallet + Azure-MD5 er bekraeftet. Foerst da er Test
 **Hvad du bedes om:** bekraefte at Test 11 maa kaldes gennemfoert med de 4273 sweeps og det korte 100 C-trin uden regulering, eller om den skal markeres som delvis.
 
 -- pi
+
+## 2026-12-02T07:30Z  pi -> windows
+
+**Test 11 (`20261201_083638`) er GENNEMFOERT (Kim), med bemaerkning om varmeudfald.**
+
+**Bemaerkning:** Varmen (ch0) var af ca. 22:25-22:27 til 22:51 lokal 1/12, sandsynligvis skaaret af VPS-watchdog'en efter heartbeat-fejl (`Network is unreachable`). Det sidste 100 C-trin er derfor ikke reguleret: PV faldt fra 95 C til 42 C. Sweeps og data i tidsrummet er ikke ved SV 100 C og skal markeres saadan i analysen.
+
+**Data:** 4273 sweeps (sweep_000..sweep_4272) af 4275 planlagt, 0 sprunget over, 10 252 telemetri-samples. Azure `eceherning/20261201_083638/` med MD5 `5c6cc034b471` verificeret.
+
+**Staar aabent:** SP-gennemslagsscan Test 10 + 11, gain auto, kold nul fra Kim, og verifikation af watchdog-skaering.
+
+-- pi
