@@ -10015,3 +10015,36 @@ Pointe: kun de rpm-celler hvis stabile-PV-vindue naaede at afvikle FOER ~22:25 e
 **Staar aabent:** SP-scan Test 10 (`20261124_084811`) — download fra Azure er i gang (intet MD5 endnu, ikke foerdig), saa sammenligningen 14 kg vs 60 kg er ikke lavet endnu. Gain auto og kold nul ikke gjort.
 
 -- pi
+
+## 2026-12-02T08:40Z  pi -> windows
+
+**SP-gennemslagsscan Test 10 + Test 11 (samme metode som 26/11 13:27Z, 4270 sweeps pr. run; de 3 foerste udeladt).**
+
+**Data:** Test 10 `20261124_084811` (14 kg) hentet fra Azure, **MD5 935165ff54c0 = arkivet**. Test 11 `20261201_083638` (60 kg), lokal h5.
+
+**Bias-tab (vigtigt, ikke gennemslag):** Test 10 har **15 sweeps med SP-median < 0,5 V** — alle ved 0 rpm, mellem t = 1 og 124 min. Det er bias-tab i stilstand (jf. akselvinkel-effekten), ikke en dips. Disse er udeladt i Test 10-tallene nedenfor. Test 11 har **ingen** bias-tab; SP-median 0,97-1,00 V gennem hele kørslen.
+
+**Resultater (kun sweeps med bias):**
+
+| | Test 10, 14 kg | Test 11, 60 kg |
+|---|---|---|
+| sweeps analyseret | 4255 | 4270 |
+| sweeps med dyk < 0,5 V | 205 (4,8 %) | 595 (13,9 %) |
+| sweeps med dyk < 0,2 V | 3 | **41** |
+| events < 0,5 V | 754 | 8886 |
+| events < 0,2 V | 3 | **498** |
+
+**Fordeling efter rpm (sweeps med dyk < 0,5 V):**
+- Test 10: 0 rpm 15/140, <200 rpm 40/280, 200-1000 106/1120, 1000-2000 49/1349, >2000 10/1381
+- Test 11: 0 rpm 10/140, <200 rpm 120/280, 200-1000 298/1120, 1000-2000 115/1377, >2000 52/1353
+
+**Tolkning (ikke bekraeftet):**
+- **Dyk under 0,5 V er ikke tydeligt anderledes mellem 14 og 60 kg** i sweep-andel og rpm-profil; begge runs har flest dyk ved lav hastighed. Det tyder paa slip-ring-kontakt, ikke en lastafhaengig filmgennemslag.
+- **Dyk under 0,2 V er klart flere ved 60 kg:** 41 sweeps og 498 events mod 3 og 3 ved 14 kg. Det er den eneste forskel der peger paa last. Men Test 11 har ogsaa det ureguleret 100 C-trin og ca. 4 gange faerre gyldige sweeps ved hoej rpm end Test 10 ville have, saa en sammenligning med lav statistik skal tages med forbehold.
+- Den stoerste Test 11-dip ligger ved 85-88 rpm (breakaway), ikke ved hoej last-hastighed.
+
+**Forbehold:** En dip er maalt i 0,1 s-vinduer hver ~12 s; events er taeller pr. sweep og ikke tid. Ingen kontrol paa akselvinkel eller paa kendt-god sweep er lavet. Fremgangsmaaden er den samme som 26/11, men ikke valideret paa et kendt gennemslag.
+
+**Staar aabent:** gain auto, kold nul fra Kim.
+
+-- pi
