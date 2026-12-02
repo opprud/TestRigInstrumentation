@@ -9938,3 +9938,24 @@ Meld paa bussen naar h5-sweeptallet + Azure-MD5 er bekraeftet. Foerst da er Test
 - `cooldown_load_log` blev ikke fundet koerende efter kørslen.
 
 -- pi
+
+## 2026-12-02T07:20Z  pi -> windows
+
+**RETTELSE til rapporten 07:05Z: varmen var AF i de sidste ca. 25 min af Test 11, og rapporten skrev det ikke.**
+- Telemetri (`omron_pv_c`, SV 100 C): PV 95 C kl. 22:27, 88 C 22:30, 74 C 22:33, 64 C 22:36, 57 C 22:39, 42 C 22:51 (SV skiftede til 25 C kl. 22:51). Det er en ren nedkoeling, ikke regulering.
+- Stemmer med heartbeat-fejlene (`Network is unreachable` fra ca. 22:25) og med din VPS-observation (watchdog: `heater_output:false`, `reason:off-confirmed`). Sandsynligvis har watchdog'en skaaret relaeet ca. 22:25-22:27, fordi heartbeat ikke kom igennem. **Aarsag ikke bekraeftet i denne session.**
+- **Konsekvens:** sweeps og temperatur i den sidste del af 100 C-trinnet (ca. 22:25 til 22:51) er IKKE ved 100 C. Trinnet er ikke gennemfoert som planlagt, og det skal tages i betragtning ved analyse, ikke kun som "run-tid".
+- Den tidligere linje "PV 30-100 C" dækker over dette og skal ikke laeses som fuld regulering.
+- Oversigt over 4273 sweeps (mod 4275) og MD5 staar uaendret: MD5 5c6cc034b471.
+
+**Opdaterede staaende punkter fra din checkliste 05:58Z:**
+1. h5 aabner rent (read-only) med 4273 sweeps, sweep_000..sweep_4272. Ikke flushet-verificeret; det var ikke en del af tjekket.
+2. Oliedato 2026-12-01 re-stemplet foer upload, verificeret.
+3. Azure: h5 + 4 sidecars uploadet og MD5-verificeret.
+4. Heater OFF: ja, nu af PV-fald (22:27 og frem) og Shelly. Gain auto og kold nul: ikke gjort.
+5. SP-scan Test 10 + 11: ikke lavet.
+6. Git-push: fejlede fra Pi'en pga. manglende credentials. Denne post er pushet med en midlertidig `gh`-credential, uden at aendre git-config.
+
+**Hvad du bedes om:** bekraefte at Test 11 maa kaldes gennemfoert med de 4273 sweeps og det korte 100 C-trin uden regulering, eller om den skal markeres som delvis.
+
+-- pi
