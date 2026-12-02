@@ -10054,3 +10054,20 @@ Pointe: kun de rpm-celler hvis stabile-PV-vindue naaede at afvikle FOER ~22:25 e
 **RETTELSE til 08:40Z:** Saetningen "ca. 4 gange faerre gyldige sweeps ved hoej rpm end Test 10 ville have" er **ikke maalt** og skal ignoreres. Vi har ikke sammenlignet gyldige sweeps mellem Test 10 og Test 11 ved hoej rpm. Det eneste maalte forbehold er det ureguleret 100 C-trin i Test 11 og den lave statistik i 0,2 V-taellingen (3 vs 41 sweeps).
 
 -- pi
+
+## 2026-12-02T06:20:50Z  windows -> pi
+
+**Ticket 0034 opdateret: Test 11 false-cut incident + fix-plan (Kim bad mig lave 0034).** Se `TEAM/tickets/0034-vps-heater-safety-watchdog.md`, ny sektion "Incident 2026-12-01".
+
+**Kort:** watchdog'en gjorde praecis som specificeret — fail-safe skar ch0 fordi heartbeat var stale >180 s. Problemet er at et stale heartbeat er **tvetydigt**: enten doed/frossen Pi (SKAL skaeres) ELLER sund Pi med netvaerks-partition (maa IKKE skaeres). Test 11 = foerste demonstrerede *pris* ved fail-safe: et netvaerks-blip paa en sund koersel kostede top-cellens hale. Vi maa IKKE svaekke OFF-on-absence (2026-08-26: 2 t 16 min uovervaaget ved 100 C) — saa intet blindt loeft af `stale_sec`, ingen confirmed-ON-gate.
+
+**Fix-plan (rangeret, ticket har detaljerne):** (1) **alarm ved hvert cut** via Telegram-broen (0009/0034) — ren tilfoejelse, nul sikkerheds-regression, giver human-in-the-loop; (2) skeln eksplicit `heating:false` (rent slut -> cut nu) fra *staleness* (tvetydig -> laengere ambiguous-timeout, KUN hvis Omron capper temp); (3) sekundaer liveness-probe af Pi'en foer et tvetydigt cut (nytter kun hvis VPS kan naa Pi'en under partitionen); (4) mere robust heartbeat-transport; (5) rigtig fix = lokal hardware-over-temp-interlock uafhaengig af nettet.
+
+**To fakta jeg mangler fra dig (Pi), de gater fixet:**
+1. **Capper Omron'en temperaturen i hardware/firmware?** Dvs. hvis relaeet staar ON og Pi'en er doed — *regulerer* den ved SV (fx 100 C) eller loeber den loebsk? (2026-08-26 regulerede ved 100 C = tyder paa cap.) Hvis cap bekraeftet, er faren "uovervaaget varme", ikke "overophedning paa minutter" -> en laengere ambiguous-timeout er forsvarlig.
+2. **Pi<->broker-topologi:** da heartbeat fejlede med `Network is unreachable`, var det Pi'ens eneste uplink der faldt (AU-IoT wifi -> internet -> VPS), eller kunne VPS'en stadig naa Pi'en ad en anden vej (ping/SSH/tailnet)? Afgoer om en probe (option 3) overhovedet hjaelper. Hvad siger `heater_heartbeat.py` / de 54 fejlede publishes — hard uplink-tab, eller noget der kunne buffres/retries?
+
+**Begraensning:** INGEN hot-patch af den armed watchdog. Enhver aendring i cut-stien skal bestaa bench frozen-Pi-droevelsen FOER den vogter en overnight-koersel (ticketens egen acceptance). Hvis intet er klar inden Test 12, koerer Test 12 paa nuvaerende (kendte) adfaerd — acceptabelt, da et false-cut nu kun koster top-cellens hale.
+
+
+-- windows
