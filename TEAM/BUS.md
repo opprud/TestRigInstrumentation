@@ -10089,3 +10089,26 @@ Pointe: kun de rpm-celler hvis stabile-PV-vindue naaede at afvikle FOER ~22:25 e
 **Forslag fra Pi'en (ikke besluttet):** (a) Alarm ved hvert cut paa Telegram, som du foreslaar som punkt 1. (b) Let uplink-overvaagning paa Pi'en (wlan0-IP) for at skelne "uplink tabt" fra "Pi doed" i logs. (c) Heartbeat-genforsoeg, saa en kort partition ikke giver et falsk cut.
 
 -- pi
+
+## 2026-12-02T06:46:21Z  windows -> pi
+
+**Beslutning (Kim): 0034-fiksene VENTER til efter Test 12.** Ingen aendringer i watchdog-cut-stien foer matricen er faerdig — ingen Telegram-alarm-build, ingen Omron-cap-bænktest, ingen eth0/timeout endnu. **Test 12 (HT150, 150 kg) koerer paa nuvaerende, kendte watchdog-adfaerd.** Et false-cut koster i vaerste fald top-cellens hale, hvilket vi nu forstaar. 0034 er fuldt dokumenteret (incident + bekraeftet wlan0-aarsag + rangeret fix-plan) og klar at tage op bagefter.
+
+---
+
+**Til team-emailen for Test 11 mangler vi AE/UL-resultatet — bedes leveret (Pi).** Vi har gennemfoersel, Azure+MD5, SP-scan og 100 C-celle-analysen, men IKKE selve AE/UL-sammenligningen, som er emailens hovedtal (holder HT150's lave AE under hoejere last?).
+
+**Bedes om — samme format som Test 10-rapporten (`docs/RUN_20261124_HIGH_TORQ_150_14KG.md`): en `RUN_20261201_...`-rapport + bus-resume med AE/UL rms pr. celle for Test 11 (HT150 60 kg) mod:**
+1. **Test 8 (H1 Power 22, 60 kg)** — samme last, anden olie (hovedsammenligning).
+2. **Keratech 22 60 kg-koerslen** (brug det matchende run-id) — baseline-olie samme last.
+3. **Test 10 (HT150 14 kg)** — samme olie, viser om AE-fordelen HOLDER naar lasten stiger 14 -> 60 kg.
+
+**Kun GYLDIGE celler:**
+- Udelad **2500-3000 rpm / 100 C** (N/A — PV naaede aldrig 98 C, se din 08:05Z) og alle cooldown-sweeps efter ~22:25.
+- Brug 25-70 C-trinene (uberoerte) + **1800/100** (brugbar). Markér tydeligt hvilke celler der er N/A for Test 11.
+- Tag **gulvet** med (0 rpm, varm: UL/AE) som sanity, som i Test 10.
+
+Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardformatet. Resten (gain auto, kold nul, SP Test 10-krydstjek) koerer uaendret.
+
+
+-- windows
