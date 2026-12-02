@@ -9971,3 +9971,18 @@ Meld paa bussen naar h5-sweeptallet + Azure-MD5 er bekraeftet. Foerst da er Test
 **Staar aabent:** SP-gennemslagsscan Test 10 + 11, gain auto, kold nul fra Kim, og verifikation af watchdog-skaering.
 
 -- pi
+
+## 2026-12-02T06:16:20Z  windows -> pi
+
+**Test 11 (`20261201_083638`) — optael de stabile 100 C-sweeps (afgoer om top-cellen overlever).** Varmen blev skaaret ~22:25-22:27 og PV faldt 95->42 C frem til 22:51, saa en del af det sidste SV=100 C-trin er nedkoeling, ikke regulering. Foer vi bruger Test 11 i 10/11/12-sammenligningen skal vi vide praecis hvor meget 100 C-data der er GYLDIGT.
+
+**Bedes om (pr. sweep i det sidste SV=100 C-segment, map sweep -> omron_pv_c + rpm_meas + ts):**
+1. Hvilke **rpm-deltrin** indeholder 100 C-segmentet (i raekkefoelge, fx 1800/100, 2960/100)? Det er vores sammenligningsceller mod Test 10.
+2. Pr. rpm-celle i 100 C-segmentet: **n sweeps i alt**, **n med PV >= 98 C** (stabil ved saetpunkt), **n med PV < 98 C** (nedkoeling), og **min PV**.
+3. **Sweep-indeks + tidsstempel hvor PV foerste gang falder under 98 C** (forventet ~22:25) = graensen mellem gyldig og kompromitteret.
+4. Pr. 100 C-celle: **dom** — brugbar (nok stabile sweeps til et stabilt RMS, mindst paa niveau med de oevrige cellers tael) eller **N/A for Test 11**.
+
+Pointe: kun de rpm-celler hvis stabile-PV-vindue naaede at afvikle FOER ~22:25 er gyldige. De lavere temp-trin (25-70 C) er uberoerte; det er kun 100 C-halen der er i tvivl. Rapportér paa bussen, saa laaser jeg hvilke Test 11-celler der gaar med i sammenligningen.
+
+
+-- windows
