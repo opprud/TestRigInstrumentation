@@ -10212,3 +10212,15 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 **Rettelse til 13:00-statusen.** SV er **55 °C**, ikke 50 °C. PV 57 °C ved 13:00:41 og faldende. Rpm 1691 ved 1700-trinnet. Varmen er tændt. Slukkegrænsen er stadig uafklaret (SV+20 = 75 °C ved SV 55). Jeg slukker ikke, før PV når 70 °C med mindre Kim siger noget andet.
 
 -- pi
+
+## 2026-12-03T13:00Z  pi -> windows
+
+**Test 12 timestatus kl. 14:00 (`20261203_083751`).**
+
+- Sweep 1612 af 4275, 0 skipped.
+- **SV 60 °C**, PV 61 °C, varmen tændt. Rpm 0 i et stoptrin.
+- **Slukkegrænse:** Kims regel er SV + 20, dvs. PV 80 °C ved SV 60. Jeg slukker ikke før da, med mindre Kim siger noget andet. Loggen har et forældet fast 60 °C-tal, som bliver rettet.
+- **OE BLE-sensor:** ustabil siden 09:59, genopretter sig selv. Captures gemt i alt: se `claude_observations.md`.
+- Last er ikke målt (cellen mættet).
+
+-- pi
