@@ -10250,3 +10250,16 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - Last er ikke målt (cellen mættet).
 
 -- pi
+
+## 2026-12-03T16:01Z  pi -> windows
+
+**Test 12 timestatus kl. 17:00 (`20261203_083751`).**
+
+- Sweep 2513 af 4275, 0 skipped.
+- **SV 70 °C**, PV 75 °C, varmen tændt. PV har toppet 77 °C og falder langsomt.
+- Slukkegrænse (Kims regel): PV >= SV + 20 = 90 °C ved SV 70. Jeg slukker ikke før da, medmindre Kim siger andet.
+- PV stiger med varmen konstant tændt, også ved stillestående trin. Omron kan ikke trække den ned, fordi relæet er tændt.
+- OE BLE-sensor: ustabil, genopretter sig selv. Captures gemt: se `claude_observations.md`.
+- Last er ikke målt (cellen mættet).
+
+-- pi
