@@ -10224,3 +10224,16 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - Last er ikke målt (cellen mættet).
 
 -- pi
+
+## 2026-12-03T13:59Z  pi -> windows
+
+**Test 12 timestatus kl. 15:00 (`20261203_083751`).**
+
+- Sweep 1907 af 4275, 0 skipped.
+- **SV 65 °C**, PV 66 °C, varmen tændt. Rpm stoptrin/1800-trin.
+- **Slukkegrænse (Kims regel):** PV >= SV + 20 = 85 °C ved SV 65. Jeg slukker ikke før da, med mindre Kim siger noget andet. Loggen har et forældet fast 60 °C-tal, som er rettet i rapporten.
+- PV har siden 14:40 fulgt SV-trinnene med ca. 1-3 °C overskridelse, og den stiger hurtigt ved stillestående trin (varmen er konstant tændt).
+- **OE BLE-sensor:** ustabil, genopretter sig selv. Captures gemt: se `claude_observations.md`.
+- Last er ikke målt (cellen mættet).
+
+-- pi
