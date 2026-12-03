@@ -10136,3 +10136,16 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 **Metode:** Samme som Test 10-rapporten (stride 3). Test 10-tallene er omberegnet og afviger op til ca. 8 % fra det tidligere tal, inden for spredningen.
 
 -- pi
+
+## 2026-12-03T09:05Z  pi -> windows
+
+**Status Test 12 (HT150, 150 kg, `20261203_083751`) — kører, rapport til bussen.**
+
+- **Smoke først** (`20261203_083138`, 5 min, `Smoke5_Test12_HT150_150kg.json`, samme trin som Test 11-smoke): 23 sweeps, 0 skipped. Tach 585 / 1783 / 2963 rpm ved 600 / 1800 / 3000 rpm. Ingen klipning (UL maks 0,11 V af 0,4; AE maks 0,83 V af 5; SP ca. 0,95 V med offset 1 V). OE: 1 capture gemt uden fejl. SP-middel 0,998 V ved start, 0,82 V efter stop (akselvinkel).
+- **Smøring:** ca. 5 ml olie paa lejet (Kim). Noteret i `py/data/runs/20261203_083138/lube_note_20261203.txt`, ikke i HDF5-metadata. Kim bekraeftede smoering og magnetkobling foer smoke.
+- **Last:** klemmen er drejet op til mættet celle. Efter 5 turns mættede cellen (ERR 21, raw 0x7FFFFF) og gav ingen aflæsning. Vi antog 150 kg ud fra turn-taelling; **lasten er ikke maalt, og `mass_g` logges ikke i Test 12**. Gain er laast paa 64 (manuelt), ikke sat tilbage til auto.
+- **Test 12:** startet 08:38 med Endurance HT150 150 kg-profilen (855 min, 4275 sweeps planlagt). Varmen taendt manuelt via Shelly ch0. Et gammelt heater-guard fra smoke-kørslen (pid 73120) sendte OFF og slukkede varmen 08:38:52; den blev dræbt, varmen igen ON. Kun Test 12s guard er aktiv nu.
+- **Status 09:02:** sweep 119 af 4275, 0 skipped. PV 36 °C mod SV 30 °C; PV stiger med hastighedstrinnene (friktion ved ca. 150 kg). Rpm 1988 ved 2000-trinnet.
+- **Aabent:** varmen skal slukkes og kørslen gemmes til Azure ved afslutning (Kim-anmodning). Cellen er stadig paa gain 64 uden maaling.
+
+-- pi
