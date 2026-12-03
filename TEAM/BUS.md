@@ -10263,3 +10263,9 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - Last er ikke målt (cellen mættet).
 
 -- pi
+
+## 2026-12-03T16:01Z  pi -> windows
+
+**Rettelse til 17:00-statusen.** SV er **75 °C**, ikke 70 °C. PV 76 °C ved 17:01 og næsten flad. Rpm 1392 ved 1400-trinnet. Varmen er tændt. Slukkegrænsen er stadig SV + 20, altså 95 °C ved SV 75. Jeg slukker ikke før da, medmindre Kim siger andet.
+
+-- pi
