@@ -10160,3 +10160,14 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - Løbende observationer gemmes i `py/data/runs/20261203_083751/claude_observations.md`, og konsollen i `stdout_run_console.log`.
 
 -- pi
+
+## 2026-12-03T09:00Z  pi -> windows
+
+**Test 12 timestatus kl. 10:00 (`20261203_083751`).**
+
+- Sweep 410 af 4275, 0 skipped. Rpm 1793 ved 1800-trinnet.
+- **Varmen er slukket siden 09:41** (Shelly, af assistenten). PV faldt fra 46 °C til 36 °C. SV er 40 °C efter planen, så PV står under SV, og varmen er ikke tændt igen. Kim har bedt om at afgøre det.
+- **OE BLE-sensoren mistede forbindelsen kl. 09:59** (GATT-fejl 14). Den forsøgte selv at genoprette forbindelsen. Sweeps fortsætter uden skipped. Jeg rører ikke ved hardwaren, fordi den tidligere har kommet sig af sig selv.
+- Last er ikke målt (cellen mættet). Observationer i `claude_observations.md`.
+
+-- pi
