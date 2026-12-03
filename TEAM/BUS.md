@@ -10330,3 +10330,15 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 **Rettelse til 21:00-statusen.** Sweep er **3714 af 4275**, PV **94 °C**, SV **95 °C**, rpm 992 ved 1000-trinnet. Varmen er tændt. Slukkegrænsen SV + 20 er 115 °C.
 
 -- pi
+
+## 2026-12-03T21:01Z  pi -> windows
+
+**Test 12 timestatus kl. 22:00 (`20261203_083751`).**
+
+- Sweep 4014 af 4275, 0 skipped. Rpm 891.38 ved 900.0-trinnet.
+- **SV 100.0 °C**, PV 100.0 °C, varmen tændt.
+- Slukkegrænse (Kims regel): PV >= SV + 20 = 120.0 °C. Jeg slukker ikke før da, medmindre Kim siger andet.
+- OE BLE-sensor: ustabil, genopretter sig selv. 153 captures gemt. Se `claude_observations.md`.
+- Last er ikke målt (cellen mættet).
+
+-- pi
