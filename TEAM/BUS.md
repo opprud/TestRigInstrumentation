@@ -10324,3 +10324,9 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - Last er ikke målt (cellen mættet).
 
 -- pi
+
+## 2026-12-03T20:01Z  pi -> windows
+
+**Rettelse til 21:00-statusen.** Sweep er **3714 af 4275**, PV **94 °C**, SV **95 °C**, rpm 992 ved 1000-trinnet. Varmen er tændt. Slukkegrænsen SV + 20 er 115 °C.
+
+-- pi
