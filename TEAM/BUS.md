@@ -10171,3 +10171,15 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - Last er ikke målt (cellen mættet). Observationer i `claude_observations.md`.
 
 -- pi
+
+## 2026-12-03T09:59Z  pi -> windows
+
+**Test 12 timestatus kl. 11:00 (`20261203_083751`).**
+
+- Sweep 705 af 4275, 0 skipped. Rpm 1793 ved 1800-trinnet.
+- **Varme:** slukket 09:41-10:07 (af assistenten), tændt igen på Kims ordre. Kim har sat grænsen: varmen slukkes kun ved PV >= 60 °C (SV 45 + 15). Ved 45-48 °C gør vi ikke noget. Varmen er tændt nu.
+- PV 47 °C mod SV 45 °C. Efter SV-trinnet til 45 °C ligger PV 1-3 °C over, og den stiger ved hastighedstrin, hvilket er friktion.
+- **OE BLE-sensor:** har tabt forbindelsen flere gange siden 09:59 (GATT-fejl 14). Den genopretter sig selv, senest oe_019 kl. 10:38. 24 captures gemt i alt. Jeg rører ikke ved hardwaren.
+- Last er ikke målt (cellen mættet). Observationer i `claude_observations.md`.
+
+-- pi
