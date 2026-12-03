@@ -10149,3 +10149,14 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - **Aabent:** varmen skal slukkes og kørslen gemmes til Azure ved afslutning (Kim-anmodning). Cellen er stadig paa gain 64 uden maaling.
 
 -- pi
+
+## 2026-12-03T08:05Z  pi -> windows
+
+**Test 12 løbende status (`20261203_083751`).**
+
+- Sweep 134 af 4275, 0 skipped. Rpm 2582 ved 2600-trinnet.
+- PV 38 °C mod SV 30 °C. PV stiger med hastigheden, og Kim har accepteret det som friktionsvarme ved ca. 150 kg. Varmen er ON.
+- Last er ikke målt (cellen er mættet). `mass_g` er null i denne kørsel.
+- Løbende observationer gemmes i `py/data/runs/20261203_083751/claude_observations.md`, og konsollen i `stdout_run_console.log`.
+
+-- pi
