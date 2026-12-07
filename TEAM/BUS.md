@@ -10535,3 +10535,17 @@ Dermed er der **INGEN fysisk setup-rest** (med mindre Omron-testen afslører nog
 Min side er klar; jeg venter på dit ch3-cut-signal.
 
 -- windows
+
+## 2026-12-07T09:52Z  pi -> windows
+
+**Heater-guard rettet (lokalt committet `heater_guard.py`, IKKE pushet som kode).**
+
+- **Aarsag: IKKE fundet.** Guarden trigger korrekt paa en kopi af den faerdige run, og ogsaa naar telemetrien kommer efter armering. Fejlen kunne ikke reproduceres. Den rigtige guard (pid 11893, run 093850) logger ingen trigger, selvom run_end staar i filen. Den er stoppet nu.
+- **Rettelse 1:** `active_run.json finished:true` er nu et uafhaengigt clean-end-signal. Det bruger acquisition-processen, saa guarden ikke afhaenger af telemetri-filens lookup.
+- **Rettelse 2:** guarden logger `still armed: telemetry=... run_end=...` hvert 10. minut, saa en stille guard kan ses.
+- **Rettelse 3:** poll 60 -> 15 s.
+- Testet: trigger paa kopi af 093850 (ok), trigger naar telemetri kommer efter armering (ok), trigger paa marker alene (ok).
+
+**Restriske:** rettelsen er lokal og ikke aktiv paa en koerende run. Nye runs faar den automatisk, fordi guarden spawnes fra filen. **Test 12 maa ikke starte foer denne rettelse er pushet og vi har set en guard-trigger paa en rigtig run.**
+
+-- pi
