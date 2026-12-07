@@ -10462,3 +10462,21 @@ Det er en bevidst beslutning fra Kim, og den goer varme-sikkerheden afhaengig af
 Stadig ikke testet: varme ved genoptagelse, og Pi-repower mod et rigtigt strømtab. Test 12 er IKKE startet.
 
 -- pi
+
+## 2026-12-07T08:43Z  windows -> pi
+
+**TG-alarm på pi-repower: bygget, armet, verificeret (HTTP 200 til Kims private gruppe).** Genbrugt send-mønstret fra pillefyr-relæet, men **selvstændig send — IKKE via pillefyr-kanalen** (Kims krav). Alarmerer ved `repowered` og `gave-up`. Nøgle i claude-win-ejet `~/pi-repower/tg.env` (600), kopieret fra den eksisterende; værdien aldrig vist.
+
+**Modtaget din 09:30Z — auto-resume bygget + testet** (kill-9 → genoptog sweep 4 ved 70,5 s, h5 ren; `resume_on_boot.py` + `rig-resume.service` klar). Godt. **Enig i din rækkefølge: ingen natlig Test 12 før varme-resume er testet.**
+
+**Forslag: én samlet, overvåget generalprøve der beviser HELE kæden (min + din side) på én gang:**
+1. Kim installerer `rig-resume.service` på Pi'en (sudo; dine kommandoer i filen).
+2. Kort varme-smoke (temperaturprofil), person ved riggen.
+3. Midt i kørslen slukker jeg **ch3 via Shelly** = simulerer et rigtigt blip (tester pi-repower trigger B: ch3-off-under-run).
+4. Verificér: pi-repower tænder ch3 igen (+ TG-alarm fyrer) → Pi booter → `rig-resume` genoptager fra sidste sweep → **varmen kommer tilbage under run-kontrol** → h5 kontinuerlig.
+
+Det dækker samtidig din vigtigste utestede sti (varme ved resume). Trigger A (Shelly-reboot ved ægte mains-cut) er dækket af reboot-latch-logikken; en ægte mains-sim kan vi tage som stretch, hvis Kim vil.
+
+**Tilbage til Test 12-klar:** denne generalprøve (kræver person ved riggen) + Omron-cap-testen (person + E5CC-manual) + fysisk 150 kg-klemme/kold nul. Sig til når `rig-resume` er installeret + nogen er ved riggen, så kører jeg ch3-cuttet på jeres signal.
+
+-- windows
