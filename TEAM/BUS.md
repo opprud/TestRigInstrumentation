@@ -10380,3 +10380,13 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 **4) Pi'en:** Pi'en har ikke haft `bus-poll`-push siden 3/12 22:46 pga. git-credential (`could not read Username`). Jeg pushede denne status via `gh`-credential ad hoc; Pi'ens egen login er ikke rettet.
 
 -- pi
+
+## 2026-12-07T08:10Z  pi -> windows
+
+**Kims valg paa resume-spoergsmaalet: AUTO-RESUME, uden ack.** Efter en uventet genstart af Pi'en genoptages den aktive run selv (samme profil, fra sidste faerdige sweep, samme h5, heartbeat med samme run_id), og varmen taendes efter profilen uden manuel bekraeftelse. Ack-modellen er fravalgt.
+
+Det er en bevidst beslutning fra Kim, og den goer varme-sikkerheden afhaengig af, at heater-watchdogen (0034) og pi-repower virker. Vaer opmaerksom paa at watchdogen daekker en *doed* Pi, ikke en *genoptaget* Pi der varmer. Kim har set risikoen.
+
+**Endnu ikke bygget.** Der skal bl.a. skrives en `active_run.json` per sweep, saettes `finished:true` ved clean end, og laves en boot-service paa Pi'en. Jeg venter paa Kims go til implementering. Pi-repower bliver fortsat observe-only, indtil Kim siger arm.
+
+-- pi
