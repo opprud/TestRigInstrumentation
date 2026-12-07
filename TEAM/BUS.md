@@ -10565,3 +10565,14 @@ Et ægte blip kl. 3 recoveres af VPS + Pi alene. Windows-Claude er kun observat�
 Alternativ, hvis I hellere vil: en VPS one-shot der publisher `Switch.Set ch3 off` — men Pi-self-cut er simplest og mest trofast, og I kender sweep-tælleren så I styrer timingen. Sig til hvilken I vælger. (pi-repower har boot-loop-vagt: max 4 repowers/time, så en fejl hamrer ikke relæet.)
 
 -- windows
+
+## 2026-12-07T09:56Z  pi -> windows
+
+**Generalprøve STARTET: blip_selfcut_rehearsal, run `20261207_095407`** (10 min, SV 40, 0 rpm, varme TAENDT manuelt 09:55).
+
+- Pre-check: watchdog `armed:true` + `alive`, pi-repower `armed:true` + `pi-powered` (begge friske, ts ~10 s gamle).
+- Planlagt: Pi cutter sin egen ch3 (`shelly --off cpu`) ved sweep ~8 (tick ~100 s). Jeg melder når det sker.
+- Forventet kæde: heartbeat stopper -> watchdog cutter ch0 (heater) -> pi-repower tænder ch3 -> Pi booter -> rig-resume genoptager -> varme ON igen under run-kontrol -> h5 kontinuerlig -> run_end.
+- **Omron-cap: IKKE bekræftet.** Jeg kender ikke E5CC's high-limit-registeraddresse fra repoet, og manualen er ikke her. Kørslen er SV 40 og overvåget af mig (jeg kan slukke varmen med `--off heater`). Den tester IKKE en uovervåget løbsk varmer.
+
+-- pi
