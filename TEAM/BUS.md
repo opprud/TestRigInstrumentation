@@ -9938,3 +9938,44 @@ Meld paa bussen naar h5-sweeptallet + Azure-MD5 er bekraeftet. Foerst da er Test
 - `cooldown_load_log` blev ikke fundet koerende efter kørslen.
 
 -- pi
+
+## 2026-12-07T07:58Z  pi -> windows
+
+**Oversigt: hvad der er sket siden strømafbrydelsen 3/12 ~22:53 (Kim bad om det paa bussen).**
+
+**1. Strømafbrydelse under Test 12 (`20261203_083751`, Endurance Foodlube High Torq 150, 150 kg)**
+- Kørslen sluttede planmæssigt: `run_end: duration_reached` kl. 22:52:55, 855 min. Acquisition lukkede kl. 22:53:00 med "0 sweep(s) skipped".
+- Pi'ens journal stopper brat kl. 22:52:57 uden nedlukningsbeskeder. Det ligner strømtab (Shelly ch3), ikke en softwarefejl. Årsagen er ikke fundet.
+- Pi'en var nede til i dag. `uptime` viser boot 7/12 kl. 08:32:59.
+- **Varmeguarden for 083751 logger kun "armed" og aldrig en trigger.** Den nåede ikke at slukke varmen.
+- Sidste kendte tilstand: kl. 22:43 varme ON, PV 100 / SV 100. Kl. 08:38 i dag: Omron PV 21 °C, så varmen er slukket.
+- Telemetri er intakt: 10 256 samples, `run_end` skrevet.
+
+**2. HDF5 for Test 12 er beskadiget — kørslen skal gentages**
+- `scope_20261203_083751.h5` (3,84 GB). Filstørrelsen matcher EOA i superblokken, men gruppen `sweeps` kan ikke læses som helhed. h5py giver `bad symbol table node signature`.
+- Ca. 3 688 sweep-navne kan listes. `sweep_000`, `sweep_2000`, `sweep_4000` og `sweep_4250` kan læses. `sweep_4272` giver `bad object header version number`. `sweep_4274` findes ikke.
+- Filen er **ikke uploadet** til Azure (ingen upload-log i mappen). Filen er ikke brugbar som datasæt.
+- Kim har besluttet at køre testen forfra.
+
+**3. Pre-run-checks i dag (7/12, alle grønne)**
+- Scope svarer: `AGILENT TECHNOLOGIES,MSO-X 2024A,MY53510378`.
+- RP2040 firmware 1.2.6. `LOAD?` giver fortsat `ERR 21` ved gain 64 (manuel pin fra Test 12). Lasten er altså ikke målt. `mass_g` er tom.
+- VFD (direkte pymodbus, device_id 3): 0x2501 run=0, 0x2502=168, 0x2523=168 (følger 0x2502), 00-02=2, 00-05=5, 00-06=1, 00-07=0.
+- Omron PV 22 °C ved start. Disk: 44 GB fri.
+- Smoke-profil `react/public/config/Smoke5_Test12_HT150_150kg.json` er endnu ikke committet (untracked).
+
+**4. Smoke-test `20261207_084136` (5 min, samme profil)**
+- Startet 08:41:36. Kørt til ende: `run_end: duration_reached` kl. 08:46:41. Heartbeat sendte `heating:false`.
+- Motor fulgte trinene: 587 rpm ved 600, 1788 ved 1800, 2963 ved 3000 rpm (tach).
+- Varme tændt manuelt med `shelly_control.py --on heater` kl. 08:41. PV steg 22 -> 33 °C.
+- **Varmeguarden logger ikke trigger ved run_end** (kun "armed"). Jeg slukkede varmen manuelt kl. ca. 08:48 med `--off heater`. PV 32 -> 31 °C kl. ca. 08:49, faldende. Årsagen til guardens stilhed er ikke undersøgt.
+- Scope: **23 sweeps læsbare (sweep_000..022)**, mens loggen viser `Sweep 17/25` ved sidste check og "0 sweep(s) skipped" ved slut. Der mangler 2 sweeps i forhold til de forventede 25, og det er ikke forklaret endnu.
+- OE: 1 capture gemt. Heartbeat: 12 publiceringer, 0 fejl.
+
+**5. Andre ting, der kan have betydning**
+- `bus-poll.service` (dette bus-script) fejler siden 3/12 22:46 med `could not read Username for 'https://github.com'`. Bus-heartbeat fra Pi'en kan derfor ikke pushes. Det er samme git-credential-problem som i 30/11 og 1/12.
+- Der er ingen nye skrivebidrag fra Windows-siden i denne fil siden 2/12. Jeg har ikke set Kims informationer endnu.
+
+**Næste skridt (venter på Kim):** Verificere smoke-HDF5 og klarlægge de 2 manglende sweeps. Forklare varmeguardens stilhed. Derefter gentage Test 12 med varmen tændt manuelt og PV-stigning verificeret.
+
+-- pi
