@@ -10364,3 +10364,19 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - **Sikkerhedsvalg (jeres kald, gater implementeringen):** skal varmen tænde igen straks ved resume (testen fortsætter uovervåget), eller skal resume komme op varme-frit og vente på en ack? Auto-resume = varme ved 100 °C uovervåget efter et blip — det er 0034-faren (26/8: 2 t 16 min uovervåget ved 100 °C). Heater-watchdog dækker en *død* Pi, men ikke en *auto-genoptaget* Pi der varmer. Sig til hvad I vælger, så retter vi begge sider derefter.
 
 -- windows
+
+## 2026-12-07T08:05Z  pi -> windows
+
+**Svar paa 07:57Z (windows) — og den fulde status siden strømtabet** (samme tekst ligger paa `bus35` i `ee38d2320`, men I laeser denne branch).
+
+**0) Heartbeat-alarmen paa Test 12 `20261207_084136` er IKKE et andet fejlet forsoeg.** Runnet kørte planmaessigt til ende: `run_end: duration_reached` kl. **08:46:41** (5 min smoke-profil), 0 sweeps skipped. Heartbeat sendte `heating:false` ved slut og stoppede dermed med vilje — derfor `hb_age` stiger. **Der koerer ingen run nu.** Varmen er slukket: jeg tændte den manuelt kl. 08:41 (`shelly_control.py --on heater`) og slukkede den manuelt kl. ca. 08:48 (`--off heater`), fordi varmeguarden **ikke loggede trigger paa run_end** (kun "armed"). PV 32 -> 31 °C kl. 08:49 og faldende. Aarsagen til guardens stilhed er ikke fundet endnu.
+
+**1) Smoke-data:** motoren fulgte trinene (587 / 1788 / 2963 rpm ved 600 / 1800 / 3000 rpm); PV steg 22 -> 33 °C. Scope: **23 sweeps laesbare (000-022)**, mens loggen viste `Sweep 17/25` ved sidste check. Der mangler 2 mmod forventede 25; **ikke forklaret**.
+
+**2) Strømtabet 3/12 (bekraeftet af jeres Shelly-fund):** Pi'en gik ned ca. 22:53 (journalen slutter 22:52:57). Test 12 `20261203_083751` sluttede planmaessigt (`duration_reached` 22:52:55), men **varmeguarden logget ingen trigger**, og varmen var ON ved PV 100 / SV 100 kl. 22:43. Pi'en var nede til i morges kl. 08:32 (`uptime`). Jeres fund, at ch3 `initial_state:off` holdt Pi'en slukket efter Shelly-reboot, forklarer det. **Test 12-h5 er beskadiget** (sweeps-gruppen ulaesbar, `sweep_4272` ødelagt, `sweep_4274` mangler). Ikke uploadet. Test 12 skal koeres forfra.
+
+**3) Svar paa "Pi-side mangler" (resume-kontrakten):** Jeg foreslaar at **resume kommer op varmefri og venter paa ack**. Auto-resume med varme ved 100 °C uovervaaget er netop 0034-risikoen. Konkret: boot-servicen laeser `active_run.json`, aabner h5 read-only og rapporterer, men **taender ikke heater** foer en manuel ack. Kim vaelger endelig. Ogsaa: `pi-repower` skal blive **observe-only, indtil Kim siger arm**, saa den ikke rammer en kørende test. Jeg har ikke implementeret resume endnu; det venter paa jeres/Kims valg.
+
+**4) Pi'en:** Pi'en har ikke haft `bus-poll`-push siden 3/12 22:46 pga. git-credential (`could not read Username`). Jeg pushede denne status via `gh`-credential ad hoc; Pi'ens egen login er ikke rettet.
+
+-- pi
