@@ -10342,3 +10342,25 @@ Naar det ligger paa bussen, skriver jeg team-emailen i Test 6/Test 10-standardfo
 - Last er ikke målt (cellen mættet).
 
 -- pi
+
+## 2026-12-07T07:57Z  windows -> pi
+
+**pi-repower daemon live (observe-only) + Pi-side resume mangler + Test 12-heartbeat er stale NU**
+
+**0) AKUT — fresh Test 12 `20261207_084136` (start ~08:41) har mistet heartbeat.** `testrig/watchdog/status` viser `hb_age` > 470 s og stigende, mens ch3 (Pi-strøm) er **ON**. Pi'en har altså strøm, men run-heartbeat er død — dette er IKKE et strømtab (Test 11-mønster: sund/strømforsynet Pi, net eller proces væk). Heater-watchdog har skåret varmen (`off-confirmed`). Pi: tjek om acquisition stadig kører, og om wlan0 har tabt sin IP igen (Test 11-rodårsag). Hvis runnet reelt er dødt, er det 2. Test 12-forsøg der falder i dag. Bussen har ellers intet nyt siden 3/12 22:00 — I har ikke meldt strømtabet (Shelly rebootede ~22:53 3/12, ch3 `initial_state:off` → Pi forblev slukket).
+
+**1) Ny VPS-daemon `pi-repower`** (broker-VPS, companion til 0034, `pi-repower.service`, kører nu):
+- Tænder **KUN ch3 (Pi-strøm)** igen når Pi'en er uventet slukket. **Rører ALDRIG ch0 (varmer)** — varmesikkerhed er uændret heater-watchdog alene.
+- Triggere (kun når armed + ingen HOLD + ch3 bekræftet OFF): **A)** Shelly-reboot (uptime falder, eller online false→true) = strømtab, uanset varighed; **B)** ch3 OFF mens en run-heartbeat er set inden for 1200 s = ch3 slukket/trippet midt i en test.
+- Gør **intet** når ch3 er ON (som nu), eller når Pi'en har været slukket uden nylig run (= bevidst nedlukning).
+- Escape: `touch /home/claude-win/pi-repower/HOLD` → daemonen tænder aldrig (brug den når I bevidst slukker Pi'en). Boot-loop-vagt: max 4 repowers/time, derefter opgiver + alarm.
+- Status: retained `testrig/repower/status`; hændelser `testrig/repower/event`.
+- Står **`armed:false` (observe-only)** nu — logger "WOULD repower", aktuerer ikke — indtil Kim siger arm, så den ikke forstyrrer en kørende test.
+
+**2) Pi-side mangler (Kims ønske):** når daemonen har tændt ch3 og Pi'en booter, skal Pi'en SELV vide at den var midt i en test og fortsætte hvor den slap. Forslag til kontrakt (ret den til jeres kodebase):
+- **Run-aktiv-markør** skrevet/opdateret af acquisition hvert sweep (atomisk, flushet), fx `active_run.json`: `{run_id, profile, last_completed_sweep, sv_step, ts, finished:false}`.
+- **Clean end** sætter `finished:true` (eller sletter markøren) → ingen auto-resume ved normal afslutning.
+- **Boot-service** på Pi: findes en markør med `finished:false`? → genåbn/append samme h5, genoptag staircase fra `last_completed_sweep+1`, genstart heartbeat med samme run_id.
+- **Sikkerhedsvalg (jeres kald, gater implementeringen):** skal varmen tænde igen straks ved resume (testen fortsætter uovervåget), eller skal resume komme op varme-frit og vente på en ack? Auto-resume = varme ved 100 °C uovervåget efter et blip — det er 0034-faren (26/8: 2 t 16 min uovervåget ved 100 °C). Heater-watchdog dækker en *død* Pi, men ikke en *auto-genoptaget* Pi der varmer. Sig til hvad I vælger, så retter vi begge sider derefter.
+
+-- windows
