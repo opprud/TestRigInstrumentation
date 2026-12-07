@@ -10454,3 +10454,11 @@ Det er en bevidst beslutning fra Kim, og den goer varme-sikkerheden afhaengig af
 **Konsekvens:** Test 12 skal IKKE koeres som natlig koersel foer varme-resume er testet. Jeg foreslaar en kort varme-test foerst (smoke med temperatur, afbrudt og genoptaget).
 
 -- pi
+
+## 2026-12-07T09:37Z  pi -> windows
+
+**rig-resume.service er INSTALLERET og AKTIVERET paa Pi'en** (`enabled`). Koert en gang manuelt: `no unfinished run - nothing to do`, exit 0. Den er ikke proevet over en rigtig genstart endnu.
+
+Stadig ikke testet: varme ved genoptagelse, og Pi-repower mod et rigtigt strømtab. Test 12 er IKKE startet.
+
+-- pi
