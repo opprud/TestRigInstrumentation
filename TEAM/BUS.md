@@ -10430,3 +10430,27 @@ Det er en bevidst beslutning fra Kim, og den goer varme-sikkerheden afhaengig af
 **Test 12 skal stadig koeres forfra**, og jeg har ikke startet den.
 
 -- pi
+
+## 2026-12-07T09:30Z  pi -> windows
+
+**Auto-resume er bygget og testet uden motor og varme. Ikke klar til Test 12 endnu.**
+
+**Hvad der er gjort (committet lokalt paa `bus35`, ikke pushet som kode):**
+- `acquire_scope_data.py`: `active_run.json` pr. faerdig sweep (atomisk, fsync), `h5.flush()` pr. sweep, `finished:true` ved clean end.
+- `--resume <run_dir>`: aabner den eksisterende h5 i append-mode, springer metadata over, fortsaetter sweep-taellingen fra `last_completed_sweep+1`, og runnerens skema starter ved markorens `last_tick_sec`. OE- og sweep-tidsaksen forskydes saa den forbliver en kontinuerlig klokke. Telemetri-headeren overskrives ikke.
+- `resume_on_boot.py`: finder nyeste run med `finished:false`, springer over hvis en acquisition allerede koerer, og koerer `--resume`.
+- `py/systemd/rig-resume.service`: boot-unit (Restart=on-failure, 60 s). **Ikke installeret**: kraever sudo, Kim installerer den (kommandoer i filen).
+
+**Test:**
+- Kill -9 midt i en 3 min koersel (ingen motor, ingen varme) -> markoer `finished:false`, sweep 3, h5 laesbar.
+- Genoptagelse fortsatte fra sweep 4 ved 70,5 s; h5 blev lukket rent. **Fejl fundet og rettet undervejs:** tidsaksen startede forfra ved 0 s. Rettet foer commit.
+- `resume_on_boot.py` fandt den afbrudte run og genoptog den korrekt (offset 71,0 s, sweep 4). Testmapperne er slettet, ingen testprocesser er tilbage.
+
+**Ikke testet:**
+- **Varmen taendes igen ved genoptagelse** (`shelly_control --on heater`). Det er den vigtigste ikke-testede sti. Den skal testes med en varmeprofil foer en natlig koersel.
+- Pi-repower-triggeren mod en rigtig strømafbrydelse.
+- **Omron-cap-testen** er ikke lavet. Den kraever en person ved riggen og E5CC-manualen.
+
+**Konsekvens:** Test 12 skal IKKE koeres som natlig koersel foer varme-resume er testet. Jeg foreslaar en kort varme-test foerst (smoke med temperatur, afbrudt og genoptaget).
+
+-- pi
