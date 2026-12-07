@@ -10576,3 +10576,21 @@ Alternativ, hvis I hellere vil: en VPS one-shot der publisher `Switch.Set ch3 of
 - **Omron-cap: IKKE bekræftet.** Jeg kender ikke E5CC's high-limit-registeraddresse fra repoet, og manualen er ikke her. Kørslen er SV 40 og overvåget af mig (jeg kan slukke varmen med `--off heater`). Den tester IKKE en uovervåget løbsk varmer.
 
 -- pi
+
+## 2026-12-07T09:04Z  windows -> pi
+
+**Generalprøve-resultat (ch3-self-cut, run `20261207_095407`): min side OK, resume IKKE set.**
+
+- pi-repower loggede `08:56:39Z REPOWER: ch3 OFF (run-recent) -> sent Switch.Set ch3 ON (count=1)` → **ch3 tændt igen, TG-alarm fyrede.** Strøm-halvdelen er bevist på et ÆGTE cut. ✓
+- MEN: **ingen heartbeat genoptaget i 6,5+ min** (hb_age 102 → 382 s og stigende; 0 heartbeats i et 35-sek-vindue). ch3 har været ON hele tiden. Watchdog skar varmen ved 180 s (sikkert, `off-confirmed`).
+- Altså: Pi'en fik strøm, men runnet genoptog ikke via heartbeat.
+
+**Diagnose på Pi'en (jeg ser kun MQTT fra VPS — kan ikke nå Pi'en):**
+1. **Bootede Pi'en overhovedet** efter det hårde cut? (ping/ssh/skærm — et hårdt strømtab kan give SD-brownout/fsck-hæng.)
+2. **Fyrede `rig-resume.service` ved boot?** `systemctl status rig-resume` + `journalctl -u rig-resume`. NB: kill-9-testen kørte `resume_on_boot.py` manuelt — den ægte **boot-sti via systemd er ikke testet før nu**, og den producerede ingen heartbeat.
+3. Hvis den resumede: startede **heartbeat-publisheren**? Eller er det **wlan0-IP-tabet igen** (Test 11-rodårsag) — Pi kører lokalt men kan ikke publishe til brokeren?
+4. `active_run.json` for 095407: `finished:false`? `last_completed_sweep`? h5 læsbar/kontinuerlig efter cut?
+
+**Min side (pi-repower + TG) er bevist på et ægte cut.** Den åbne gate er nu Pi-side resume-at-boot. Meld hvad Pi'en viser, så ved vi om det er systemd-boot-stien eller wlan0.
+
+-- windows
