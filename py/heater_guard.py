@@ -59,6 +59,17 @@ def saw_run_end(path: str) -> bool:
     return False
 
 
+def marker_finished(run_dir: str) -> bool:
+    """Second, independent clean-end signal: acquire_scope_data.py writes active_run.json with
+    finished:true after its loop ends (2026-12-07). Used because the telemetry check alone
+    failed to trigger on runs 083138/083751/084136/093850 (ticket 0008 follow-up)."""
+    try:
+        with open(os.path.join(run_dir, "active_run.json"), encoding="utf-8") as f:
+            return bool(json.load(f).get("finished"))
+    except Exception:
+        return False
+
+
 def acquisition_running() -> bool:
     """True if an acquire_scope_data.py process is alive (excluding this one)."""
     try:
@@ -161,7 +172,7 @@ def main() -> int:
                     help="minutes of telemetry silence treated as a dead run")
     ap.add_argument("--channel-id", type=int, default=0)
     ap.add_argument("--channel", default="heater")
-    ap.add_argument("--poll", type=float, default=60.0)
+    ap.add_argument("--poll", type=float, default=15.0)
     a = ap.parse_args()
 
     log(f"heater guard armed: run={a.run} channel={a.channel_id}/{a.channel} "
@@ -173,8 +184,15 @@ def main() -> int:
     if tel is None:
         log(f"no telemetry file in {a.run} yet; will keep looking")
 
+    last_alive = time.time()
     while True:
         now = time.time()
+        if now - last_alive >= 600:
+            # Liveness heartbeat in the guard log: a silent guard must be visible, not guessed at.
+            last_alive = now
+            age = (now - os.path.getmtime(tel)) / 60.0 if tel else float("nan")
+            log(f"still armed: telemetry={'yes' if tel else 'none'} age={age:.1f} min "
+                f"run_end={'yes' if (tel and saw_run_end(tel)) else 'no'}")
 
         if tel is None:
             tel = telemetry_file(a.run)
@@ -190,6 +208,8 @@ def main() -> int:
                           f"acquisition process — the run never really started")
         elif saw_run_end(tel):
             reason = "run_end in telemetry (clean finish)"
+        elif marker_finished(a.run):
+            reason = "active_run.json finished:true (clean finish, telemetry run_end not seen)"
         else:
             age_min = (now - os.path.getmtime(tel)) / 60.0
             if age_min > a.stale_min:
