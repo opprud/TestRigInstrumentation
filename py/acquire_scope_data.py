@@ -1347,6 +1347,35 @@ def _drain_oe_queue(h5f, oe_queue, state, telemetry_store, sweep_idx, ds_kwargs,
             logr(f"[oe] FAILED to store capture: {e!r}")
 
 
+def _write_active_marker(out_path, h5f, last_sweep, samples, acq_cfg, profile_name, finished):
+    """Auto-resume contract (Kim 2026-12-07): after every completed sweep, flush the HDF5 and
+    atomically rewrite <run_dir>/active_run.json. A clean end sets finished:true. A power cut
+    leaves finished:false, which the boot-time resume service reads (see TEAM/BUS.md)."""
+    try:
+        h5f.flush()
+        run_dir = Path(out_path).parent
+        payload = {
+            "run_id": run_dir.name,
+            "h5": str(Path(out_path).name),
+            "profile": profile_name,
+            "last_completed_sweep": int(last_sweep),
+            "samples_planned": int(samples),
+            "last_tick_sec": (round(time.monotonic() - acq_cfg["_run_tick_t0"], 3)
+                              if acq_cfg.get("_run_tick_t0") is not None else None),
+            "profile_path": acq_cfg.get("_profile_path"),
+            "ts": datetime.now().isoformat(timespec="seconds"),
+            "finished": bool(finished),
+        }
+        tmp = run_dir / "active_run.json.tmp"
+        with open(tmp, "w") as f:
+            json.dump(payload, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, run_dir / "active_run.json")
+    except Exception as e:  # never let the marker kill a run
+        _event_log(f"[resume] active_run.json not written: {e!r}")
+
+
 def acquire_loop(config):
     store_cfg = config["store"]
     acq_cfg   = config["acquisition"]
@@ -1470,15 +1499,17 @@ def acquire_loop(config):
     def _stop_requested():
         return "stop_event" in acq_cfg and acq_cfg["stop_event"].is_set()
 
-    with h5py.File(out_path, "w") as h5f:
-        _write_metadata(h5f, config, scope_idn, ts_local, ts_utc, scope_settings)
+    resuming = bool(acq_cfg.get("_resume_mode"))
+    with h5py.File(out_path, "a" if resuming else "w") as h5f:
+        if not resuming:
+            _write_metadata(h5f, config, scope_idn, ts_local, ts_utc, scope_settings)
 
         # Record compression settings in file metadata
         h5f.attrs["compression"] = compress_mode
         if compress_mode == "gzip":
             h5f.attrs["compression_level"] = ds_kwargs.get("compression_opts", 4)
 
-        sweeps_grp = h5f.create_group("sweeps")
+        sweeps_grp = h5f["sweeps"] if resuming else h5f.create_group("sweeps")
 
         samples  = int(acq_cfg["samples"])
         interval = float(acq_cfg["interval_sec"])
@@ -1534,7 +1565,7 @@ def acquire_loop(config):
 
         skipped = 0
 
-        for i in range(samples):
+        for i in range(int(acq_cfg.get("_resume_start_sweep") or 0), samples):
 
             if _stop_requested():
                 _logr("Stopping acquisition early (stop_event set)")
@@ -1641,6 +1672,8 @@ def acquire_loop(config):
 
             # Fold in any OE captures that finished while this sweep ran.
             _drain_oe_queue(h5f, oe_queue, oe_state, telemetry_store, i, ds_kwargs, _logr)
+            _write_active_marker(out_path, h5f, i, samples, acq_cfg,
+                                 config.get("_profile_name"), finished=False)
 
             if i < samples - 1:
                 if _stop_requested():
@@ -1661,21 +1694,52 @@ def acquire_loop(config):
         if cap_fft:
             _logr(f"acquire loop: scope FFT missing on {fft_errors} sweep(s)")
         _logr(f"acquire loop ended — {skipped} sweep(s) skipped")
+        _write_active_marker(out_path, h5f, max(0, samples - 1), samples, acq_cfg,
+                             config.get("_profile_name"), finished=True)
 
     print(f"Gemte data i: {out_path}")
     
+def _load_resume_marker(run_dir):
+    """Read <run_dir>/active_run.json and refuse anything that is not an unfinished run."""
+    p = Path(run_dir) / "active_run.json"
+    if not p.is_file():
+        raise SystemExit(f"[resume] no active_run.json in {run_dir}")
+    m = json.loads(p.read_text(encoding="utf-8"))
+    if m.get("finished"):
+        raise SystemExit(f"[resume] {run_dir} finished cleanly - nothing to resume")
+    if int(m.get("last_completed_sweep", -1)) < 0:
+        raise SystemExit("[resume] no completed sweep recorded - start the run fresh instead")
+    return m
+
+
+def _resume_heater_on(run_dir):
+    """A resumed run whose profile wants heat must re-energise the relay (CLI runs never do).
+    The PV rise is still the only proof; this only logs what the relay reported."""
+    try:
+        r = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "shelly_control.py"),
+                            "--on", "heater"], capture_output=True, text=True, timeout=60)
+        _event_log(f"[resume] heater ON requested rc={r.returncode} {r.stdout.strip()[-120:]}")
+    except Exception as e:
+        _event_log(f"[resume] heater ON failed: {e!r} - check PV by hand")
+
+
 def main():
     global DEBUG
     parser = argparse.ArgumentParser()
     parser.add_argument("config", help="config.json")
     parser.add_argument("profile", nargs="?", default=None, help="Optional test-profile.json (auto RPM+Temp)")
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--resume", metavar="RUN_DIR", default=None,
+                        help="Continue an unfinished run from its active_run.json (auto-resume).")
     parser.add_argument("--fft", choices=["on", "off", "keep"], default=None,
                         help="Scope on-screen FFT for this run; overrides scope_fft in "
                              "profile/config. Omitted or 'keep' = leave the scope as it is.")
     args = parser.parse_args()
 
     DEBUG = args.debug
+
+    if args.resume and not args.profile:
+        args.profile = _load_resume_marker(args.resume).get("profile_path")
 
     with open(args.config, "r") as f:
         scope_cfg = json.load(f)
@@ -1696,13 +1760,17 @@ def main():
         if isinstance(profile_cfg.get(_blk), dict):
             scope_cfg[_blk] = {**(scope_cfg.get(_blk) or {}), **profile_cfg[_blk]}
 
-    run_id = make_run_id()
-
-    # Make a run directory next to output_file folder
-    out_base = scope_cfg.get("store", {}).get("output_file", "output.h5")
-    base_dir = Path(out_base).resolve().parent
-    run_dir = base_dir / "runs" / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
+    resume_state = _load_resume_marker(args.resume) if args.resume else None
+    if resume_state:
+        run_id = resume_state["run_id"]
+        run_dir = Path(args.resume).resolve()
+    else:
+        run_id = make_run_id()
+        # Make a run directory next to output_file folder
+        out_base = scope_cfg.get("store", {}).get("output_file", "output.h5")
+        base_dir = Path(out_base).resolve().parent
+        run_dir = base_dir / "runs" / run_id
+        run_dir.mkdir(parents=True, exist_ok=True)
 
     # Announce the run folder up front. api_server parses this line from stdout to
     # populate run_folder; printing it only at the end of main() (as still happens
@@ -1717,6 +1785,8 @@ def main():
     heartbeat = HeaterHeartbeat(run_id, profile_wants_heat(profile_cfg),
                                 log=lambda m: (print(m, flush=True), _event_log(m)))
     heartbeat.start()
+    if resume_state and profile_wants_heat(profile_cfg):
+        _resume_heater_on(run_dir)
 
     stop_event = asyncio.Event()
     scope_stop_event = threading.Event()
@@ -1741,6 +1811,17 @@ def main():
     scope_cfg["acquisition"]["_oe_sample_rates"] = (scope_cfg.get("oe") or {}).get(
         "sample_rate_hz") or {}
     scope_cfg["_profile_cfg"] = profile_cfg  # for scope_channels settings
+    scope_cfg["_profile_name"] = profile_cfg.get("name")  # active_run.json (auto-resume)
+    scope_cfg["acquisition"]["_profile_path"] = str(Path(args.profile).resolve()) if args.profile else None
+    if resume_state:
+        scope_cfg["acquisition"]["_resume_mode"] = True
+        scope_cfg["acquisition"]["_resume_start_sweep"] = int(resume_state["last_completed_sweep"]) + 1
+        profile_cfg["_resume_offset_sec"] = float(resume_state.get("last_tick_sec") or 0)
+        # Tick origin must keep the OLD run's clock (sweep tick and OE tick_start share it).
+        run_tick_t0 = time.monotonic() - profile_cfg["_resume_offset_sec"]  # also used by the OE sampler
+        scope_cfg["acquisition"]["_run_tick_t0"] = run_tick_t0
+        _event_log(f"[resume] {run_id}: continuing at sweep {resume_state['last_completed_sweep'] + 1}, "
+                   f"schedule offset {profile_cfg['_resume_offset_sec']:.1f}s")
     scope_cfg.setdefault("store", {})
     scope_cfg["store"]["timestamped"] = False
     scope_cfg["store"]["output_file"] = str(run_dir / f"scope_{run_id}.h5")

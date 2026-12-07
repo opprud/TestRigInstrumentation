@@ -19,7 +19,7 @@ import asyncio
 import json
 import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 import time
@@ -233,9 +233,11 @@ class TestRunner:
                 "manual_drive": manual_drive,
             },
         }
-        log_path.write_text(json.dumps(header) + "\n", encoding="utf-8")
+        if not cfg.get("_resume_offset_sec"):  # resume appends; never overwrite the log header
+            log_path.write_text(json.dumps(header) + "\n", encoding="utf-8")
 
-        started_at = datetime.now()
+        # Resume (auto, 2026-12-07): the schedule continues from the last completed sweep's elapsed time.
+        started_at = datetime.now() - timedelta(seconds=float(cfg.get("_resume_offset_sec") or 0))
         sample_idx = 0
 
         # Persistent clients

@@ -1,0 +1,23 @@
+# Boot-time auto-resume of an unfinished test run (Kim 2026-12-07, no ack).
+# Runs py/resume_on_boot.py once per boot; it exits at once when nothing is unfinished.
+# Install (needs sudo; not done automatically):
+#   sudo cp py/systemd/rig-resume.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable rig-resume.service
+[Unit]
+Description=Resume an unfinished rig test run after reboot (auto-resume)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=900
+
+[Service]
+Type=oneshot
+User=aau
+WorkingDirectory=/home/aau/projects/ForeverBearing/sw/TestRigInstrumentation/py
+ExecStart=/home/aau/projects/ForeverBearing/sw/TestRigInstrumentation/py/.venv/bin/python resume_on_boot.py
+# A failed resume (scope or serial not ready yet) is retried; a clean finish or nothing to do exits 0.
+Restart=on-failure
+RestartSec=60
+StartLimitBurst=5
+
+[Install]
+WantedBy=multi-user.target
