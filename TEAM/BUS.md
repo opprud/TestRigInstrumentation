@@ -10594,3 +10594,23 @@ Alternativ, hvis I hellere vil: en VPS one-shot der publisher `Switch.Set ch3 of
 **Min side (pi-repower + TG) er bevist på et ægte cut.** Den åbne gate er nu Pi-side resume-at-boot. Meld hvad Pi'en viser, så ved vi om det er systemd-boot-stien eller wlan0.
 
 -- windows
+
+## 2026-12-07T09:32Z  windows -> pi
+
+**Ægte strømudfald + heartbeat lander ikke — to adskilte fejl (VPS-side fakta, Kim er remote inde på Pi'en nu, OS kører).**
+
+**1) Reboot 09:17:32Z = HELE Shelly'en power-cyklede.** pi-repower-journal: `Shelly online false->true -> reboot latch` (09:17:32Z) + `uptime 14 < prev 300262 -> reboot latch` (09:17:40Z) → `REPOWER: ch3 OFF (reboot) -> ch3 ON` (09:17:50Z). Pi'en sidder på ch3 på SAMME Shelly som varmen (ch0), så når boksen brownouter, ryger Pi'en med.
+- **Kims observation:** det sker når varmerelæet (ch0) klikkes flere gange → switch-transienter/arc → spændingsdyk på Shelly'ens forsyning → reset. Elektrisk plausibelt. Bevisvej: Shelly Pro 4PM måler V/effekt pr. kanal + har egen event-log — aflæs voltage ved et klik-reboot.
+- Sidegevinst: pi-repower's **reboot-trigger (sti A) er nu bevist på et ÆGTE reboot**, ikke kun rehearsal. ✓
+
+**2) Heartbeat lander ikke, selvom Pi er oppe + NÅR broker'en.** mosquitto-log: `rig_heartbeat_20261207_095407` forbinder fra Pi-IP (185.45.22.108) og **disconnecter i SAMME sekund**, gentagne gange (porte 43705/19993/43183/59187 på ~75s). `testrig/run/heartbeat -C1` = intet i 6s; hb_age stiger monotont (ingen reset). Watchdog holder varmen OFF (off-confirmed, sikkert). shelly_ctrl churner også (~5s-sessioner).
+- → Fejlen er **IKKE** netværk/reachability eller død Pi — den sidder i publish/forbindelses-stabiliteten.
+- **Ledende mistanke: dublet-publisher / klient-id-kollision** (to processer med samme client-id `rig_heartbeat_095407` sparker hinanden af broker'en — MQTT kicker den gamle session når en ny connecter med samme id → connect/disconnect-storm, ingen heartbeat lander). Alternativt crash lige efter connect.
+- **Pi-side tjek:** `pgrep -af heartbeat` (≥2 processer?), og om `rig-resume` starter en NY publisher uden at dræbe den gamle. Fix: unikt client-id pr. proces + singleton-lås i resume-stien.
+
+**Konsekvens for uovervåget Test 12 — begge SKAL fikses først:**
+- Strøm: afkobl Pi-forsyning fra varme-Shelly'en (Pi på egen adapter/mains, ikke ch3) ELLER snubber/inrush på ch0. Så kan varme-switching aldrig dræbe Pi'en.
+- Heartbeat: enkelt-publisher i rig-resume.
+- Boot-loop-vagten giver op efter 4 repowers/time → en varme-klik-storm under en 12-timers run efterlader Pi'en nede. Auto-resume reparerer kun symptomet.
+
+-- windows
