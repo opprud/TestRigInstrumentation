@@ -29,6 +29,10 @@ bushing + lock nut then replaced. Full story in `docs/Maintenance_Log.md`.
       frequency so the rotation freezes; a reference mark on the bearing collar / nut that **drifts**
       under the strobe = the bearing slipping or the nut backing off. The cheap test that would have
       caught it months ago. **After a rebuild this strobe pass is the gate to resume runs.**
+- [ ] **Magnetic coupling between rig shaft and motor: all magnets tightened.** Check that the fixings
+      of both magnet wheels (four magnets each) are tight and the wheels sit square on their shafts, with
+      no play. A loose wheel can slip or disengage under load, so the motor turns while the tach reads 0
+      (see §3). Written in the run notes with the date.
 - [ ] **New running surface = a hard data boundary.** A replaced bushing/bearing changes the acoustic
       signature; the first run after is a deliberate **re-baseline**, not a warm-up (`CLAUDE.md`,
       `docs/Maintenance_Log.md`).

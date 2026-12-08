@@ -1,0 +1,141 @@
+{
+  "name": "smoke5 Test12 HT150 150kg",
+  "description": "Lubricant endurance matrix: Foodlube High Torq 150, clamp 150 kg, SKF SYJ25 hybrid B02. A 30 C speed sweep (the base profile's first level verbatim: 100 rpm steps of 60 s, 0-3000-0, 3660 s) precedes the existing 13 h Keratech22 profile, which is shifted by 3660 s. Scope frozen across the matrix: FFT off, 500 k pts @ 5 MS/s, UL 0.4 V, AE 5.0 V, SP 3.0 V / offset 1.0. Slip ring connected, bias 1.0 V set on the PSU.",
+  "duration_minutes": 5,
+  "bearing": {
+    "d_mm": 25,
+    "D_mm": 52,
+    "dpw_mm": 38.5,
+    "model": "SYJ25 hybrid B02",
+    "material": "Hybrid, 1 steel ball (B02)",
+    "notes": "Endurance matrix specimen (Kim, 2026-11-09)"
+  },
+  "oil": {
+    "viscosity_at_40C_cSt": 150,
+    "viscosity_at_100C_cSt": 17.7
+  },
+  "control": {
+    "rpm_per_hz_guess": 59.5,
+    "open_loop": true
+  },
+  "setpoints": {
+    "rpm": [
+      {
+        "time_sec": 0,
+        "value": 0
+      },
+      {
+        "time_sec": 19,
+        "value": 0
+      },
+      {
+        "time_sec": 20,
+        "value": 600
+      },
+      {
+        "time_sec": 99,
+        "value": 600
+      },
+      {
+        "time_sec": 100,
+        "value": 1800
+      },
+      {
+        "time_sec": 179,
+        "value": 1800
+      },
+      {
+        "time_sec": 180,
+        "value": 3000
+      },
+      {
+        "time_sec": 269,
+        "value": 3000
+      },
+      {
+        "time_sec": 270,
+        "value": 0
+      },
+      {
+        "time_sec": 300,
+        "value": 0
+      }
+    ],
+    "temperature": [
+      {
+        "time_sec": 0,
+        "value": 25
+      },
+      {
+        "time_sec": 300,
+        "value": 25
+      }
+    ]
+  },
+  "acquisition": {
+    "scope_points": "MAX",
+    "acq_points": 1000000,
+    "samples_per_step": 3,
+    "interval_sec": 12,
+    "waveform_format": "WORD",
+    "acq_type": "NORM"
+  },
+  "scope_channels": {
+    "UL": {
+      "timebase_range": 0.1,
+      "volt_range": 0.4,
+      "volt_offset": 0.0,
+      "coupling": "DC"
+    },
+    "AE": {
+      "timebase_range": 0.1,
+      "volt_range": 5.0,
+      "volt_offset": 0.0,
+      "coupling": "DC"
+    },
+    "SP": {
+      "timebase_range": 0.1,
+      "volt_range": 3.0,
+      "volt_offset": 1.0,
+      "coupling": "DC"
+    }
+  },
+  "scope_fft": {
+    "enabled": false,
+    "save": false
+  },
+  "lubricant": {
+    "product_name": "Foodlube High Torq 150",
+    "manufacturer": "ROCOL (ITW Ltd)",
+    "base_oil": "Polyalphaolefin (PAO), synthetic gear oil",
+    "additives": "SUPS start-up film + EP (FZG load stage 12) + anti-wear + anti-corrosion; NSF H1 reg 121604/122073/122072/122071, ISO 21469, PFAS-free",
+    "viscosity_cSt_40C": 150,
+    "nlgi_grade": "N/A",
+    "flash_point_c": ">250 (ROCOL/ITW SDS v1.1, 2025-06-20)",
+    "quantity_applied_ml": "FILL IN",
+    "application_method": "Manual application",
+    "application_date": "FILL IN",
+    "batch_number": "FILL IN",
+    "notes": "Oil chemistry from manufacturer TDS (2026-11-20). Per-run FILL IN: quantity_applied_ml, application_date, batch_number.",
+    "base_fluid": "PAO synthetic",
+    "viscosity_index": 130,
+    "autoignition_c": ">270"
+  },
+  "test_parameters": {
+    "duration_minutes": 5,
+    "clamp_load_kg": 150,
+    "clamp_load_basis": "ESTIMATE from clamp turns, +/-30 % (above the cell's ~74 kg ceiling)",
+    "start_temp_c": 30,
+    "bias_v": 1.0,
+    "slip_ring": "connected",
+    "campaign": "lubricant-endurance-2026-11",
+    "test_name": "foodlube_high_torq_150_150kg",
+    "notes": "Lubricant endurance matrix, SKF SYJ25 hybrid B02, scope frozen (FFT off).",
+    "expected_load_g": 150000,
+    "clamp_load_kg_estimated": 150.0,
+    "clamp_load_uncertainty_pct": 30.0,
+    "clamp_load_method": "Set by counting clamp turns above the load cell's 74 kg ceiling; NOT measured, treat as 150 +/- 40 kg (see CLAUDE.md, clamp load of 2026-09-23).",
+    "target_rpm": "",
+    "target_temperature_c": ""
+  }
+}
