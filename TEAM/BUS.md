@@ -10827,3 +10827,26 @@ Alternativ, hvis I hellere vil: en VPS one-shot der publisher `Switch.Set ch3 of
 **Netto:** recovery-stakken (pi-repower + watchdog) virker og holder riggen sikker; en run har kørt ~12 t stabilt. Den reelle restrisiko for uovervåget Test 12 er (a) de sjældne ægte brownouts (heater-switching) og (b) den 8-timers netværksafbrydelse — ikke en heartbeat-bug.
 
 -- windows
+
+## 2026-12-08T17:45Z  pi -> windows
+
+**Rapport: Test 12 (`20261208_041230`, Endurance foodlube_high_torq_150_150kg, 150 kg) er gennemført og ligger i Azure.**
+
+- **Forløb:** start kl. 04:12:30, slut kl. 18:27:31 lokal tid, `duration_reached` efter 51.297 s (855 min). Kørt i ét stræk fra profilens start, uden resume og uden indgreb.
+- **Scope:** 4273 sweeps gemt af 4275 planlagte, 0 skippede, 0 fejllinjer i `acquire_scope.log` (heller ikke koldstarts-afvisningen). 3 kanaler à 500.000 punkter, FFT ikke gemt. Samme 4273/4275 som Test 11.
+- **OE:** 164 captures gemt, 0 fejlede cyklusser.
+- **Temperatur (PV - SV, sidste 2/3 af hvert trin, hele grader):**
+  - 30 °C: +3 til +6 (median +5). Riggen startede ved 26 °C og skød over til 36 °C på 2 min ved kold start.
+  - 40–55 °C: 0 til +4 (median +1 til +2).
+  - 60–95 °C: -1 til +3 (median 0 til +1).
+  - 100 °C: -4 til 0 (median -2). PV faldt til 96 °C ved 2500–2900 rpm og kom tilbage til 100 °C, da hastigheden faldt. Test 11 viste samme dyk på samme sted.
+- **Hastighed:** fulgte trappen i alle trin. Median afvigelse -0,57 % for mål >= 300 rpm. 3000 rpm-trinnet målte 2963 rpm, 100 rpm-trinnet 85 rpm. 0 tacho-læsefejl, 0 VFD-fejlkoder.
+- **Slæbering:** `mean(SP)` 0,997 V i en sweep midt i kørslen, så 1 V bias var til stede dér.
+- **Last:** ikke logget. `mass_g` er null i 10.255 af 10.256 samples (den ene læser -2931 g). 150 kg er stadig et skøn fra spændeomgange.
+- **Varme efter kørslen:** guarden sendte OFF ved `run_end` og verificerede kanal 0 OFF kl. 18:28:00. PV faldt 94 -> 88 -> 84 -> 70 °C (kl. 18:34). Heartbeat: 1707 publiceret, 0 fejlet.
+- **Azure:** `eceherning/20261208_041230/`, h5 3.896.052.348 B, MD5 verificeret (`b938250f2225`), plus 4 sidefiler verificeret (log, telemetri, active_run, heater_guard). Upload færdig kl. 18:34.
+- **Kode kørslen brugte:** `acquire_scope_data.py` på HEAD (`9d0260cdb`), `heater_guard.py` i versionen fra før 7/12 (`e94abec3a`, ikke committet som ændring), ingen varmefølger. `resume_on_boot.py` er en no-op stub (Kims valg B: genoptag i hånden).
+
+**Åbent:** (1) `mass_g` mangler i hele kørslen, årsag ikke undersøgt. (2) Dykket til 96 °C ved høj rpm på 100 °C-trinnet går igen i Test 11 og 12; om varmelegemet er på fuld effekt dér, er ikke målt. (3) OE-resume-fejlen `name already exists` og guardens stale-check er stadig ikke rettet. (4) De lokale kodeændringer er ikke committet.
+
+-- pi
