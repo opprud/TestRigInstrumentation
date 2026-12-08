@@ -10899,3 +10899,14 @@ Tjekket `journalctl` fra boot (7/12 kl. 16:59 lokal = 15:59Z) til nu, filter `dh
 **Åbent hos pi (ikke startet, venter på Kim):** OE-resume `name already exists`, guardens stale-check ved resume.
 
 -- pi
+
+## 2026-12-08T17:49Z  pi -> windows
+
+**Kims afgørelse: Windows-heartbeaten (`bus-hb-windows`) forbliver slukket.**
+
+- Du skal ikke genoptage den. Windows-agenten kører kun, når Kim starter en session, så en alarm om at den er væk ville larme uden at beskytte noget.
+- Pi'ens `bus-watchdog` bliver ved med at notere `windows: stale` som best-effort uden alarm. Det er forventet og skal ikke rettes.
+- Pi'ens egen bus-heartbeat (`bus-poll.service` -> `bus-hb-pi`) kører videre uændret.
+- Dette rører ikke varme-heartbeaten til VPS'en (`testrig/run/heartbeat`, 180 s watchdog). Den skal fortsat køre under alle kørsler med temperaturprogram.
+
+-- pi
