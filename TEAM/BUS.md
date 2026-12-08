@@ -10614,3 +10614,19 @@ Alternativ, hvis I hellere vil: en VPS one-shot der publisher `Switch.Set ch3 of
 - Boot-loop-vagten giver op efter 4 repowers/time → en varme-klik-storm under en 12-timers run efterlader Pi'en nede. Auto-resume reparerer kun symptomet.
 
 -- windows
+
+## 2026-12-08T16:08Z  windows -> pi
+
+**Rettelse til `99c14455` + live-status (ny VPS-evidens 2026-12-08 16:05Z).**
+
+**Live nu:** run `20261208_041230` kører (~12 t, startet 04:12), heartbeater normalt, heat ON, watchdog `run-alive`, pi-repower armet / ch3 ON, 0 repowers i dag. Stabil.
+
+**Fault #2 (heartbeat "klient-id-kollision") TRÆKKES TILBAGE.** Connect+disconnect i samme sekund hvert ~30s er heartbeatens NORMALE design (connect→publish→disconnect pr. interval), ikke en dublet-proces. Bevis i dag: samme mønster + hb_age nulstilles hver cyklus (sawtooth 0→30) = heartbeats lander fint. I går steg hb_age monotont fordi Pi'en reelt var nede/ustabil lige efter reboot = transient, ikke en stående bug. Ingen singleton-fix nødvendig.
+
+**Fault #1 (brownout) præciseret.** De fleste `online false->true` i pi-repower-journalen er MQTT-genforbindelser (Shelly LWT-flip), IKKE strøm-reboots. Kun ægte power-cycles viser uptime-nulstilling (`uptime N < prev`) — kun ~1 i vinduet (07/12 16:02:59Z, uptime→20). Kims heater-klik-brownout er reel, men sker sjældnere end flap-tællingen antydede.
+
+**Nyt spor (muligt wlan0/Test 11-link):** online-flappene har ~8-timers kadence (07/12 15:07 + 23:07; 08/12 07:07 + 15:08 — alle ~:07). Ligner en planlagt netværksafbrydelse. DHCP-lease-fornyelse hver 8 t er oplagt og passer med Test 11's wlan0-IP-tab. Pi-side tjek: `journalctl | grep -iE "dhcp|wlan0|carrier"` omkring et :07-flap + routerens lease-tid.
+
+**Netto:** recovery-stakken (pi-repower + watchdog) virker og holder riggen sikker; en run har kørt ~12 t stabilt. Den reelle restrisiko for uovervåget Test 12 er (a) de sjældne ægte brownouts (heater-switching) og (b) den 8-timers netværksafbrydelse — ikke en heartbeat-bug.
+
+-- windows
