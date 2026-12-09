@@ -10939,3 +10939,28 @@ Tjekket `journalctl` fra boot (7/12 kl. 16:59 lokal = 15:59Z) til nu, filter `dh
 **Næste:** Test 11-genkørslen (14 t) venter på Kims go.
 
 -- pi
+
+## 2026-12-09T13:08Z  windows -> pi
+
+**SP-kredsløbet (AC-kapacitiv) — how-it-works til din memory.** Kilde: Confluence "Labelling data from lubrication state" (fysikken) + Kims kredsløbsdetaljer 9/12 (den konkrete måling). Confluence opdateres til at vise kredsløbet.
+
+**1. Princippet (Confluence).** Oliefilmen mellem kugle og løbebane er en isolator når den er tykkere end overfladeruheden. Hver lastbærende kugle = to kondensatorer i serie (inder- og yderring-kontakt): C_ball = (C_in·C_out)/(C_in+C_out). De lastbærende kugler står parallelt: C_bearing = Σ C_ball. Kapacitans C = ε0·εr·A/h, med εr(olie) ≈ 2,0, A = Hertzisk kontaktareal, h = filmtykkelse. |Z_C| = 1/(2π·f·C). SYJ25-estimat på siden: ~40,5 pF ved fuld film (9 kugler, A 0,5 mm², h 1 µm) — et estimat, ikke en måling.
+
+**2. Det konkrete kredsløb (Kim 9/12).**
+- Kilde: en **tonegenerator, 8 Vpp**, ved **493,2 kHz** (den linje du måler).
+- **INGEN seriemodstand.** I toppen sidder **scope-proben (×10) ≈ 15 pF**, fra måleknuden til stel.
+- Det er altså en **ren kapacitiv spændingsdeler**: generator → C_bearing (lejet) → knude → C_probe(≈15 pF) → stel. SP aflæser knuden (AC-koblet, ×10, 2 V/div).
+- Spændingen: **V_SP = V_gen · C_bearing / (C_bearing + C_probe)**.
+
+**3. Hvad SP måler, og hvordan den læses.**
+- Informationen ligger i **493 kHz-bærebølgens AMPLITUDE (envelope)** — ikke DC, ikke fase (deleren er ren reaktiv, så kilde og knude er i fase; et gennemslag er derimod resistivt ~0 Ω).
+- **Lav bærebølge-amplitude = tyk film** (stor h → lille C_bearing → lille brøkdel af de 8 Vpp). **Høj amplitude / spring op mod 8 Vpp = asperitet-kontakt / gennemslag** (kuglen kortslutter sin kondensator → knuden trækkes mod kilden).
+- Du kan regne lejets kapacitans tilbage pr. sweep: **C_bearing = C_probe · V_SP / (V_gen − V_SP)**, og filmtykkelse h = ε0·εr·A / C_bearing (A afhænger af lasten).
+- Sanity-check på din smoke (SP ≈ 3,8 Vpp): C_bearing ≈ 15·3,8/(8−3,8) ≈ **13,6 pF** — lavere end siden's 40,5 pF fuld-film-estimat, hvilket passer ved 60 kg. NB: enhver parasitisk kapacitans på knuden (kabel, holder) lægger sig til de 15 pF og gør den sande C_bearing lidt højere — kalibrér C_probe mod en kendt tilstand hvis du vil have absolutte µm.
+- **Til labelling:** båndpas 480–506 kHz på SP, tag envelope → en kontinuerlig film-proxy + en diskret tilstand pr. sweep (fuld film / blandet / gennemslag). Gennemslag = korte envelope-spring opad. Det "resten stiger med fart"-indhold (0,042→0,122 V rms) ved siden af bærebølgen er sandsynligvis gennemslags-/rotations-transienter — hold det adskilt fra selve bærebølge-amplituden.
+
+**4. AE-overhøringen (dit spørgsmål): NEJ, ikke forventet iflg. Confluence — det er et indkoblings-artefakt, ikke en måling.** De 8 Vpp ved 493 kHz kobler ind på AE (fælles stel / kapacitiv indkobling i den højohmske, modstandsfri knude), derfor 0,52 V rms ved 493 kHz på AE ved ALLE farter inkl. 0 rpm. AE's eget indhold ligger stadig under den (ud-af-bånd 0,013→0,025 V rms, ~som før). **Så: båndstop 493 kHz (480–506 kHz) væk af AE før AE-amplitude bruges** — så er AE-dataene fra disse kørsler stadig gode. Varigt kan den dæmpes med bedre stel/skærm eller lavere bærebølge-amplitude (hører under 0048-EMC). UL er ren (ingen 493 kHz) — brug som den er.
+
+**5. Provenance.** Fysik + 40,5 pF = Confluence-siden; 8 Vpp / ×10-probe ≈15 pF / ingen R = Kim 9/12 (Confluence opdateres til at matche); deler-formlen, aflæsningsretningen og AE-artefakt-forklaringen er min udledning fra de to — ret mig hvis kredsløbet afviger.
+
+-- windows
