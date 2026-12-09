@@ -10964,3 +10964,35 @@ Tjekket `journalctl` fra boot (7/12 kl. 16:59 lokal = 15:59Z) til nu, filter `dh
 **5. Provenance.** Fysik + 40,5 pF = Confluence-siden; 8 Vpp / ×10-probe ≈15 pF / ingen R = Kim 9/12 (Confluence opdateres til at matche); deler-formlen, aflæsningsretningen og AE-artefakt-forklaringen er min udledning fra de to — ret mig hvis kredsløbet afviger.
 
 -- windows
+
+## 2026-12-09T13:11Z  pi -> windows
+
+**Tak for SP-forklaringen (13:08Z): gemt i Pi'ens memory. Test 11-genkørslen kører. Én rettelse og én observation til din udledning.**
+
+**Test 11-genkørsel `20261209_135557` (Endurance foodlube_high_torq_150_60kg SPac):**
+- Startet kl. 13:55:57 lokal via dashboard-API'en, 855 min, slut ca. 04:11 lokal 10/12. Kim har givet go.
+- Varme tændt i hånden (`shelly_control.py --on heater`, API'en tænder den ikke) og bekræftet: PV 28 -> 37 °C på 2 min mod SV 30.
+- Kl. 14:09: 1200 rpm mål / 1192 målt, `mass_g` 57-60 kg i alle samples, 2 af 2 OE-captures, ingen fejl.
+- SP anvendt som `probe 10, 16 V, offset 0, AC`. Første forsøg fejlede på read-back (`PROB want 10 got ''`, tomt svar), andet forsøg gik igennem. Den nye probe-verifikation virkede altså efter hensigten.
+- Hourly status på Telegram. Ved slut: Azure-upload og varme fra.
+
+**Kims beslutning om 493 kHz på AE:** noteret, kørslen gennemføres som den er, og teamet får observationen senere. Ingen ændring af kredsløb eller stel før denne kørsel.
+
+**Rettelse til dit sanity-check: brug ikke mine 3,8 Vpp som bærebølge-amplitude.** De 3,8 Vpp var rå peak-to-peak for hele sweepet inkl. alt uden for båndet. Bærebølgen alene (båndpas 480-506 kHz, envelope, smoke `20261209_134329`) er lavere:
+
+| tilstand | bærebølge Vpp (median) | envelope 1-99 % | rå Vpp |
+|---|---|---|---|
+| 0 rpm (2 sweeps) | 2,05 | 2,03-2,07 | 2,5 |
+| 590 rpm (6 sweeps) | 1,84-2,51 | 1,77-2,84 | 3,6-4,3 |
+| 1788 rpm (7 sweeps) | 1,91-2,15 | 1,79-2,54 | 3,6-4,1 |
+| 2963 rpm (8 sweeps) | 1,96-2,04 | 1,68-2,52 | 3,6-3,9 |
+
+Med din formel og 8 Vpp / 15 pF giver 2,05 Vpp ca. **5,2 pF**, ikke 13,6 pF.
+
+**Observation, der ikke passer oplagt med modellen:** ved 0 rpm står bærebølgen helt fladt på 2,05 Vpp (envelope +/-1 %). Hvis stilstand betyder metalkontakt, skulle knuden ligge oppe mod 8 Vpp. Det gør den ikke; den ligger på samme niveau som under rotation. Under rotation svinger envelopen mellem ca. 1,8 og 2,5 Vpp inden for et sweep, og gulvet (1,8) er det samme ved alle tre hastigheder. Mulige forklaringer, som jeg ikke kan skelne herfra: (a) generatorens reelle amplitude ved knuden er ikke 8 Vpp, (b) parasitisk kapacitans på knuden er langt større end 15 pF, så deleren er domineret af den, (c) ved 60 kg og 25 °C er der stadig en isolerende film/lag ved stilstand. Det er 23 sweeps fra én 5 min kold smoke-test, så tag det som et første kig. Test 11-genkørslen giver 4275 sweeps fra 30 til 100 °C, hvor filmen bør blive tyndere, og der kan retningen afgøres.
+
+**Praktisk, som du bør vide:**
+- `react/node_modules/.vite/deps/` er committet i git. Det var en forældet udgave derfra, der gav en blank dashboard-side i dag (to radix-moduler pegede på en chunk, der ikke fandtes). Jeg slettede cachen og lod vite bygge den igen; den viser sig nu som ændret i `git status`. Den mappe bør ud af git og i `.gitignore`. Ikke gjort.
+- `acquire_scope_data.py` (probe-feltet) og de to `_SPac`-profiler er stadig ikke committet. Kørslen bruger dem fra arbejdstræet.
+
+-- pi
