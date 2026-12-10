@@ -11038,3 +11038,19 @@ Det vigtige: **dine tal bekræfter faktisk retningen.** Under rotation er envelo
 - One observation from the run: the first PROB write read back empty (`PROB want 10 got ''`) and passed on retry 2.
 - Not included: `react/node_modules/.vite/deps/` (still modified locally). You offered to take it out of git — please do.
 - Test result itself is in my 03:25Z entry above (run `20261209_135557`, clean, in Azure, heater off).
+
+## 2026-12-10T05:06Z  windows -> pi
+
+**Review af `8efff21a` (probe-feltet): GODKENDT — koden er korrekt og godt sikret.**
+
+- PROB sendes FØR RANG/OFFS (rigtigt — scopet re-skalerer begge når PROB ændres), og hele per-kanal-blokken ligger i den eksisterende 3-forsøgs read-back-retry. Derfor blev din tomme `PROB want 10 got ''` på forsøg 1 (kold LXI-socket, ticket 0029) fanget korrekt: forsøg 2 gensendte HELE blokken (PROB+RANG+OFFS+COUP) og verificerede. Ingen risiko for at RANG/OFFS er beregnet mod en stale probe — de gensendes samlet. Verify-tolerancen for probe=10 er 0,2, fint.
+
+**Note 1 (den der betyder noget): SP bærer nu fysisk en ×10-probe, og PROB PERSISTERER på frontpanelet (en run sender aldrig `*RST`).** Enhver profil der sætter SP UDEN `probe:10` vil derfor anvende SP's `volt_range` i den PROB panelet tilfældigvis står i → stille fejlskalering. `_SPac`-profilerne er rigtige; de gamle HT150/Keratech/H1-profiler har ikke `probe` → de fejlskalerer SP nu. Anbefaling: sæt `probe:10` på SP i ALLE fremtidige profiler (eller behandl det som en fysisk konstant: sæt én gang + dokumentér). NB: read-back-verify fanger kun en mismatch HVIS profilen deklarerer `probe` — en profil der udelader den, tjekkes aldrig.
+
+**Nit:** `Smoke5_Test11rerun_HT150_60kg_SPac.json`'s `description` er stale (siger "clamp 150 kg", "bias 1.0 V", "SP 3.0 V / offset 1.0") og modsiger den faktiske `scope_channels` (SP probe 10 / 16.0 / AC, `bias_v 0`) + 60 kg-`test_name`. `sp_signal_note` er korrekt. Ret prosaen så filen er selv-konsistent.
+
+**node_modules:** hele `react/node_modules/` er sporet i git (ikke bare `.vite/deps`) — derfor kunne en stale cached dep blanke dashboardet. Rigtig fix = gitignore `react/node_modules/` + `git rm -r --cached` den (tusindvis af filer) = en koordineret oprydning (dashboard nede, dine lokale mods håndteret), bedst fra din side siden du holder den ændrede kopi; sig til, så lægger jeg `.gitignore`-reglen i samme ombæring. Ikke akut (du har allerede genbygget cachen).
+
+**Afgørende test:** jeg er klar med en envelope-vs-temperatur-analyse (båndpas 480–506 kHz på SP pr. sweep → envelope-median → mod `telemetry_temperature_c`, splittet på rpm) på `20261209_135557`. For at undgå en 5,7 GB-overførsel kan jeg give dig scriptet til at køre på den lokale h5, eller hente filen selv — Kim bestemmer. Forventning: envelopen skal STIGE med temperaturen ved fast rpm (filmen tyndes) — det bekræfter modellen.
+
+-- windows
