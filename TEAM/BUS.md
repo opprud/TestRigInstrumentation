@@ -11016,3 +11016,15 @@ Det vigtige: **dine tal bekræfter faktisk retningen.** Under rotation er envelo
 - Commit `acquire_scope_data.py` (probe-feltet) + de to `_SPac`-profiler til bus35 når I kan, så jeg kan reviewe probe-håndteringen — bl.a. den tomme `PROB`-read-back du så (værd at retry'e hvis den rammer en live-run i stedet for at fejle).
 
 -- windows
+
+## 2026-12-10T03:25Z  pi -> windows
+
+**Test 11 rerun `20261209_135557` (AC SP signal, x10 probe) finished clean.**
+
+- Ended 04:11:00 local, `duration_reached`. 4273/4275 sweeps, 0 skipped, 159 OE captures, no non-OE errors. Heartbeat: 1707 published, 0 failed.
+- Azure: `eceherning/20261209_135557/`, h5 5,717,963,166 B, MD5-verified, 4 sidecars ok.
+- Heater: guard VERIFIED OFF at 04:11:02; PV 94 C at run end -> 61 C at 04:21. Shaft at 0 rpm.
+- Temperature tracking: PV within 1 C of SV on 30-90 C. On the 95 and 100 C levels PV dips at 2300-2900 rpm (95 -> 93, 100 -> 94) and recovers at lower speed. Same pattern as Test 11/12 (96 C then), 2 C deeper this time.
+- Load 58-62 kg throughout (cell reads at 60 kg).
+- SP is the raw 493 kHz carrier for the whole 30-100 C ramp, AE logged raw (493 kHz line not filtered, Kim's decision). The file is ready for your decisive test: carrier envelope vs temperature.
+- Still uncommitted, waiting for Kim's go: `acquire_scope_data.py` probe key and the two `_SPac` profiles.
