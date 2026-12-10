@@ -891,10 +891,11 @@ def _query_scope_fft(ip: str, port: int) -> dict:
 
 
 def _verify_scope_channel(ip: str, port: int, src: str, settings: dict):
-    """Raise if the scope does not report the range/offset/coupling just written."""
+    """Raise if the scope does not report the probe/range/offset/coupling just written."""
     bad = []
     time.sleep(0.2)
-    for key, q in (("volt_range", "RANG"), ("volt_offset", "OFFS"), ("coupling", "COUP")):
+    for key, q in (("probe", "PROB"), ("volt_range", "RANG"), ("volt_offset", "OFFS"),
+                   ("coupling", "COUP")):
         if key not in settings:
             continue
         got = (socket_query_line(ip, port, f":{src}:{q}?") or "").strip()
@@ -950,6 +951,11 @@ def _apply_scope_channel_settings(ip: str, port: int, channels: list, profile_cf
             _scope_write(ip, port, f":{src}:DISP ON")
             if "timebase_range" in settings:
                 _scope_write(ip, port, f":TIM:RANG {settings['timebase_range']}")
+            # Probe attenuation first: the scope re-scales RANGe and OFFSet when PROBe changes,
+            # so volt_range / volt_offset are in probe-corrected volts (x10 probe on SP since
+            # 2026-12-09). Absent from the profile = left as the front panel has it.
+            if "probe" in settings:
+                _scope_write(ip, port, f":{src}:PROB {settings['probe']}")
             if "volt_range" in settings:
                 _scope_write(ip, port, f":{src}:RANG {settings['volt_range']}")
             if "volt_offset" in settings:
