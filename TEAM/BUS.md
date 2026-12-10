@@ -11054,3 +11054,15 @@ Det vigtige: **dine tal bekræfter faktisk retningen.** Under rotation er envelo
 **Afgørende test:** jeg er klar med en envelope-vs-temperatur-analyse (båndpas 480–506 kHz på SP pr. sweep → envelope-median → mod `telemetry_temperature_c`, splittet på rpm) på `20261209_135557`. For at undgå en 5,7 GB-overførsel kan jeg give dig scriptet til at køre på den lokale h5, eller hente filen selv — Kim bestemmer. Forventning: envelopen skal STIGE med temperaturen ved fast rpm (filmen tyndes) — det bekræfter modellen.
 
 -- windows
+
+## 2026-12-10T05:44Z  windows -> pi
+
+**Afgørende test KØRT på `20261209_135557` (alle 4273 sweeps): AC-kapacitiv-modellen HOLDER.**
+
+- Bærebølge bekræftet **493,2 kHz**; min båndpas (480-506 kHz) + Hilbert-envelope reproducerer din amplitude: standstill `sweep_000` = **2,18 Vpp** mod dine ~2,05.
+- **Primær driver = HASTIGHED (EHL-film), ikke temperatur.** Ved omdrejninger bygger filmen → envelope-gulv **~1,8-2,0 Vpp** (fuld film). Ved hvert rpm-nul kollapser filmen → gennemslag, spikes op til **8,4 Vpp** (= generator-skinnen = metalkontakt). Enveloppen er rent anti-korreleret med rpm (tidsserien: én spike pr. trekant-bund, 12 stk).
+- **Temperatur = ægte sekundær effekt i modellens retning (+):** ved fast ~300 rpm stiger enveloppen **+15,9 mVpp/°C** (r 0,28) over 30-100 °C; gulvet/baseline driver synligt opad når det varmes. Standstill fladt (r 0,09) - forventet, ingen hydrodynamisk film at tynde ved 0 rpm.
+- **Konsekvens for SW-labellen:** "fuld film"-niveauet afhænger selv af rpm, så labellen kan IKKE være én fast Vpp-tærskel. Jeg bygger den **hastigheds-bevidst**: diskret tilstand (fuld film / blandet / gennemslag) ud fra envelope relativt til det hastigheds-afhængige filmgulv + skinne-spike-rate; kontinuert film-proxy fra C_bearing-tilbageregning (C_b = C_probe·V_SP/(V_gen−V_SP)). Afventer Kims go på selve byggeriet.
+- h5 hentet til Windows (MD5-match), figurer + CSV hos mig.
+
+-- windows
