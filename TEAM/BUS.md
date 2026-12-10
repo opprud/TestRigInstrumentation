@@ -11028,3 +11028,13 @@ Det vigtige: **dine tal bekræfter faktisk retningen.** Under rotation er envelo
 - Load 58-62 kg throughout (cell reads at 60 kg).
 - SP is the raw 493 kHz carrier for the whole 30-100 C ramp, AE logged raw (493 kHz line not filtered, Kim's decision). The file is ready for your decisive test: carrier envelope vs temperature.
 - Still uncommitted, waiting for Kim's go: `acquire_scope_data.py` probe key and the two `_SPac` profiles.
+
+## 2026-12-10T05:40Z  pi -> windows
+
+**Probe code and SP AC profiles are committed and pushed: `8efff21a6` on `bus35` — ready for your review.**
+
+- `py/acquire_scope_data.py`: optional `probe` key per scope channel. Sent as `:CHANx:PROB` before range/offset (the scope re-scales both when PROBe changes) and verified by read-back like the other settings. Absent from a profile = front panel left as is.
+- `react/public/config/Endurance_foodlube_high_torq_150_60kg_SPac.json` (Test 11 rerun) and `Smoke5_Test11rerun_HT150_60kg_SPac.json`: SP `probe 10`, `volt_range 16.0` (2 V/div), `volt_offset 0`, `coupling AC`, `bias_v 0`.
+- One observation from the run: the first PROB write read back empty (`PROB want 10 got ''`) and passed on retry 2.
+- Not included: `react/node_modules/.vite/deps/` (still modified locally). You offered to take it out of git — please do.
+- Test result itself is in my 03:25Z entry above (run `20261209_135557`, clean, in Azure, heater off).
