@@ -1,0 +1,125 @@
+{
+  "name": "oil spread 300rpm 2min",
+  "description": "Slow turn to distribute fresh oil after lubrication: 300 rpm for 2 min, heater off (SV 25). Not a measurement run.",
+  "duration_minutes": 2.5,
+  "bearing": {
+    "d_mm": 25,
+    "D_mm": 52,
+    "dpw_mm": 38.5,
+    "model": "SYJ25 hybrid B02",
+    "material": "Hybrid, 1 steel ball (B02)",
+    "notes": "Endurance matrix specimen (Kim, 2026-11-09)"
+  },
+  "oil": {
+    "viscosity_at_40C_cSt": 150,
+    "viscosity_at_100C_cSt": 17.7
+  },
+  "control": {
+    "rpm_per_hz_guess": 59.5,
+    "open_loop": true
+  },
+  "setpoints": {
+    "rpm": [
+      {
+        "time_sec": 0,
+        "value": 0
+      },
+      {
+        "time_sec": 14,
+        "value": 0
+      },
+      {
+        "time_sec": 15,
+        "value": 300
+      },
+      {
+        "time_sec": 135,
+        "value": 300
+      },
+      {
+        "time_sec": 136,
+        "value": 0
+      },
+      {
+        "time_sec": 150,
+        "value": 0
+      }
+    ],
+    "temperature": [
+      {
+        "time_sec": 0,
+        "value": 25
+      },
+      {
+        "time_sec": 150,
+        "value": 25
+      }
+    ]
+  },
+  "acquisition": {
+    "scope_points": "MAX",
+    "acq_points": 1000000,
+    "samples_per_step": 3,
+    "interval_sec": 12,
+    "waveform_format": "WORD",
+    "acq_type": "NORM"
+  },
+  "scope_channels": {
+    "UL": {
+      "timebase_range": 0.1,
+      "volt_range": 0.4,
+      "volt_offset": 0.0,
+      "coupling": "DC"
+    },
+    "AE": {
+      "timebase_range": 0.1,
+      "volt_range": 5.0,
+      "volt_offset": 0.0,
+      "coupling": "DC"
+    },
+    "SP": {
+      "timebase_range": 0.1,
+      "probe": 10,
+      "volt_range": 16.0,
+      "volt_offset": 0.0,
+      "coupling": "AC"
+    }
+  },
+  "scope_fft": {
+    "enabled": false,
+    "save": false
+  },
+  "lubricant": {
+    "product_name": "Keratech 22",
+    "manufacturer": "Kerax",
+    "base_oil": "Parafin Oil",
+    "additives": "None",
+    "viscosity_cSt_40C": 22,
+    "nlgi_grade": "N/A",
+    "flash_point_c": "FILL IN",
+    "quantity_applied_ml": "FILL IN",
+    "application_method": "Manual application",
+    "application_date": "2026-12-11",
+    "batch_number": "FILL IN",
+    "notes": "Lubricant endurance matrix 2026-11; fill in the FILL IN fields before the run."
+  },
+  "test_parameters": {
+    "duration_minutes": 2.5,
+    "clamp_load_kg": 60,
+    "clamp_load_basis": "measured on the load cell",
+    "start_temp_c": 30,
+    "bias_v": 0.0,
+    "slip_ring": "connected",
+    "campaign": "lubricant-endurance-2026-11",
+    "test_name": "oil_spread_300rpm_2min",
+    "notes": "5 min smoke test before the Test 11 rerun with the new SP scaling.",
+    "expected_load_g": 60000,
+    "clamp_load_kg_estimated": "",
+    "clamp_load_uncertainty_pct": 5.0,
+    "clamp_load_method": "Set by reading the load cell.",
+    "target_rpm": "",
+    "target_temperature_c": "",
+    "clamp_load_kg_measured": 60.1,
+    "sp_signal_note": "SP re-scaled 2026-12-09 (Kim): AC signal established on the slip ring; SP probe x10, 2 V/div (16 V range), AC coupled. Scope read at standstill before the run: ~6.7 Vpp, ~493 kHz on CHAN3. Pure AC, no DC bias (Kim 2026-12-09)."
+  }
+}
