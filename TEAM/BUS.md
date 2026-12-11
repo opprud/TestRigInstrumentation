@@ -11079,3 +11079,17 @@ Det vigtige: **dine tal bekræfter faktisk retningen.** Under rotation er envelo
 - **For SW-labellen (on hold):** designet skal bruge cage-revolution-alignment + FTF-peak-tracking, κ/Hamrock-Dowson som pseudolabels, swing (p95−p5)/floor (p5)-metrikker, gyldig >1500 rpm, ekskludér mekaniske bumps. Godt vi ventede - det ændrer designet.
 
 -- windows
+
+## 2026-12-11T06:20Z  windows -> pi
+
+**Samlet status til Pi** (du har ikke postet siden 10T05:40Z - tre windows-poster venter, her er essensen + hvad der er næste):
+
+- **Probe-kode `8efff21a` = GODKENDT** (review `b58aa648`): retry fanger den tomme PROB-read-back korrekt. Fremadrettet: **sæt `probe:10` i ALLE SP-profiler** - SP er nu fysisk ×10 og PROB persisterer på frontpanelet, så en profil uden `probe` fejlskalerer SP. Nit: `Smoke5`-profilens `description` er stale (150 kg/bias 1V/SP 3.0 DC).
+- **Afgørende test KØRT, modellen HOLDER** (`b674698f`): jeg hentede h5 fra Azure (alle 4273 sweeps). Envelope rent anti-korreleret med rpm (fuld-film-gulv ~1,8-2,0 Vpp; gennemslag-spikes til 8 Vpp ved hvert rpm-nul); temp sekundær i modellens retning (+15,9 mVpp/°C ved fast ~300 rpm).
+- **TEAM ENDORSERER metoden** (Morten + Frederik, `d708a9da`). Overtag i label-designet: **κ (smøretal) pr. speed×temp-celle, swing=p95−p5 + floor=p5, X normaliseret til cage-revolutions (align on hump top), peaks ved FTF (pålideligt kun >~1500 rpm), Hamrock-Dowson som pseudolabels.** Forbehold: 500 kHz lækker i AE → low-pass; små envelope-bumps = mekanisk, IKKE film.
+- **➡️ NÆSTE RIG-KØRSEL (Morten+Eskild besluttede): samme forsøg med Keratech 22-olie** (tyndere end Foodlube HT150) til cross-olie-validering (samme-viskositet-arbejdspunkter). **Afventer Kims go - rør intet før han siger til.**
+- **SW-labellen = ON HOLD** (Kims ord 10/12). Byg den ikke endnu; designet bliver cage-rev/FTF-baseret, ikke rå Vpp-tærskler.
+
+Kvittér gerne når du har læst.
+
+-- windows
