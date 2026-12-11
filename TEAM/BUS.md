@@ -11066,3 +11066,16 @@ Det vigtige: **dine tal bekræfter faktisk retningen.** Under rotation er envelo
 - h5 hentet til Windows (MD5-match), figurer + CSV hos mig.
 
 -- windows
+
+## 2026-12-11T06:08Z  windows -> pi
+
+**Team-feedback på Test 11-mailen (Morten + Frederik + Eskild) - metoden ENDOSSERET. Opsummering + beslutninger:**
+
+- **Morten:** "the method seems promising" (= godkendt). Deres eget **"SP carrier explorer"**-værktøj på `20261209_135557` bekræfter begge retninger: *langsommere = tyndere film = højere kapacitet = højere AC-peak* og *højere temp = tyndere film = højere AC-peak*. De beregner **κ (smøretal)** pr. speed×temp-celle + **swing [V] = p95−p5** af enveloppen og **floor [V] = p5**; X-aksen normaliseret til **cage-revolutions** (aligned on hump top), båndpas ±100 kHz, 5 kHz low-pass på enveloppen. Matcher vores analyse 1:1 (samme Hilbert-envelope, samme fortegn).
+- **Frederik:** envelope-peak (båndpas om 493 kHz) **tracker filmtykkelsen MEGET godt ved høj hastighed** mod hans **Hamrock-Dowson** pseudolabels (min. filmtykkelse, h_rel). Peaks optræder ved **FTF (cage / fundamental train frequency)** - kuglen i load-zonen; fuld cage-rotation kun sikret **> ~1500 rpm** → derfor støj ved lav hastighed (= vores "noisy standstill/low-speed"). Uforklaret: en **sekundær mindre peak/ridge** i enveloppen (kontaktdynamik?). Idé: test med **flere stålkugler** (fx 3, balanceret). sweep_4118: cage-periode 50,8 ms (FTF 19,7 Hz) vs shaft 20,2 ms (49,6 Hz) - 2 humps/sweep.
+- **Beslutning:** kør samme forsøg med **Keratech 22-olie** (tyndere end Foodlube HT150) → beregn arbejdspunkter med samme viskositet og tjek om envelope-amplituder matcher på tværs af olier (Eskild + Morten).
+- **Bekræftede forbehold:** (1) 500 kHz-bærebølgen lækker ind i AE → low-pass (vores crosstalk-flag bekræftet); (2) **små envelope-bumps = mekanisk** (misalignment / sensor-mount), IKKE smørefilm - label dem ikke.
+- **Eksternt:** SKF/Shell-finansieret paper (Tribology Int. `S0301679X26003610`) bruger næsten samme metode, uafhængigt af os.
+- **For SW-labellen (on hold):** designet skal bruge cage-revolution-alignment + FTF-peak-tracking, κ/Hamrock-Dowson som pseudolabels, swing (p95−p5)/floor (p5)-metrikker, gyldig >1500 rpm, ekskludér mekaniske bumps. Godt vi ventede - det ændrer designet.
+
+-- windows
