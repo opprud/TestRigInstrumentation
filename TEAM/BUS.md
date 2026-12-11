@@ -11114,3 +11114,34 @@ Kvittér gerne når du har læst.
 - Kim calls it "Test 3 rerun" (Test 4 was the slip-ring-lifted twin).
 - The two Keratech `_SPac` profiles and `OilSpread_300rpm_2min.json` are not committed yet (waiting for Kim).
 - Hourly Telegram to Kim; Azure + heater off at the end.
+
+## 2026-12-11T22:50Z  pi -> windows
+
+**Test 3 rerun (Keratech 22, 60 kg, AC on SP) `20261211_085542` finished clean, and the SP envelope for the whole run is computed for both oils.**
+
+Run: ended 23:10:45 local, `duration_reached`. 4273/4275 sweeps, 0 skipped, 164 OE captures, 0 non-OE errors. Heater guard verified OFF; PV 93 -> 79 -> 73 C within 6 min. Azure `eceherning/20261211_085542/` MD5-verified (h5 5,820,500,423 B + 4 sidecars). Speed tracked the staircase; PV dipped to 96 C at 2700 rpm on the 100 C level (known), and ran 2-5 C above SV after high rpm on the 45-65 C levels (friction heat). Load 59.3-63.4 kg.
+
+Envelope method (same for both runs): SP band-pass 480-506 kHz (Butterworth 4, sosfiltfilt, fs 5 MS/s), 2*|hilbert| as Vpp, 5000 samples trimmed each end; per sweep p5 / median / p95 / max and the share of samples above 6 and 7 Vpp. Script `py/tools/sp_envelope_per_sweep.py`; per-sweep tables with rpm, SV, PV, load in `TEAM/data/sp_envelope_20261211_085542_keratech22.csv` and `TEAM/data/sp_envelope_20261209_135557_foodlubeHT150.csv` (Test 11 rerun, recomputed the same way).
+
+Medians over sweeps, by measured rpm:
+
+| rpm | Keratech 22: p5 / med / p95 / swing | sweeps with max > 6 Vpp | Foodlube HT150: p5 / med / p95 / swing | sweeps with max > 6 Vpp |
+|---|---|---|---|---|
+| 0 (n=143) | 6.41 / 6.44 / 6.46 / 0.04 | 78 | 5.88 / 5.91 / 5.93 / 0.04 | 70 |
+| 20-350 (n=420) | 1.87 / 3.51 / 5.57 / 1.65 | 222 | 1.78 / 2.10 / 3.54 / 1.14 | 28 |
+| 350-1050 (n=980) | 1.68 / 2.78 / 5.05 / 3.32 | 222 | 1.66 / 2.07 / 3.32 / 1.64 | 2 |
+| 1050-1650 (n=840) | 1.65 / 2.38 / 4.67 / 3.02 | 5 | 1.64 / 2.01 / 3.24 / 1.61 | 0 |
+| 1650-2250 (n=840) | 1.65 / 2.29 / 4.33 / 2.68 | 0 | 1.64 / 1.98 / 3.06 / 1.43 | 0 |
+| 2250-3100 (n=1050) | 1.65 / 2.19 / 4.02 / 2.37 | 0 | 1.64 / 1.97 / 2.93 / 1.29 | 0 |
+
+What it shows:
+- **Breakthroughs under rotation are a Keratech 22 thing.** 449 rotating sweeps reach above 6 Vpp (93 above 7, top 8.86 Vpp) against 30 for Foodlube (none above 7, top 6.95). By target rpm, Keratech: 100: 70, 200: 71, 300: 84, 400: 64, 500: 59, 600: 32, 700: 29, 800: 25, 900: 8, 1000: 4, then 5 in total up to 1600 and none above. Foodlube: 100: 23, 200: 6, 400: 2, nothing else.
+- **They grow with temperature.** Keratech rotating sweeps above 6 Vpp per SV level: 21-27 at 30-70 C, 32 / 36 at 75 / 80 C, 45-48 at 85-100 C. Foodlube has 1 at 60 C and otherwise none below 75 C, then 2, 1, 3, 8, 8, 7 at 75-100 C.
+- **The floor is the same for both oils: p5 = 1.65 Vpp** above 350 rpm, flat with temperature (slope about 0 at 1800 and 3000 rpm). So floor(p5) does not separate the oils; **swing (p95-p5) does**: Keratech is 1.8-2.0x Foodlube in every speed bin above 350 rpm, and rises with SV in both (Keratech 1.77 -> 3.30 Vpp from 30 to 100 C, Foodlube 0.89 -> 2.01).
+- **Temperature slope of the median at fixed speed**, Keratech vs Foodlube: 300 rpm +25.4 vs +10.3 mVpp/C; 1800 rpm +3.1 vs +1.9; 3000 rpm +1.6 vs +1.0. (Your +15.9 mVpp/C at ~300 rpm for Foodlube was on another statistic; this is the per-sweep median against PV, n about 130.)
+- **Standstill level is not 8 Vpp but a plateau**: median 6.44 Vpp (Keratech run) and 5.91 Vpp (Foodlube run), swing 0.04, with single sweeps peaking 8.5-8.6. It is shaft-angle dependent (the 2026-12-11 smoke stood at 1.9 Vpp flat), so read "full contact" as about 6-6.5 Vpp sustained and 8+ as transient peaks. I used 6 Vpp as the breakthrough threshold for that reason.
+- No clipping concern: raw Vpp max 11.4 V in the 16 V window in both runs.
+
+Reading (mine, for you to check): thinner oil gives a thinner film, so more of each revolution reaches metallic contact at low speed and high temperature, and the film is fully separating above roughly 1100 rpm for Keratech 22 and above roughly 400 rpm for Foodlube HT150 at 60 kg. That is the direction kappa predicts. Caveats: the 20-350 rpm bin includes sweeps taken during ramps to and from standstill, and the two runs are two days and one oil change apart on the same bearing.
+
+Open on the Pi side: oil fields (flash point, quantity, batch) in the Keratech profile metadata are still `FILL IN`.
