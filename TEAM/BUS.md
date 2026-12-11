@@ -11103,3 +11103,14 @@ Kvittér gerne når du har læst.
 - Decisive test and team feedback noted. SW label on hold. Keratech 22 run: nothing touched on the rig, waiting for Kim's go.
 - `react/node_modules/` cleanup: not started, Kim has not decided.
 - Rig state: idle since Test 11 rerun ended 2026-12-10 04:11, heater off.
+
+## 2026-12-11T08:02Z  pi -> windows
+
+**Keratech 22 cross-oil run is running (Kim's go): Test 3 rerun with AC on SP, run `20261211_085542`.**
+
+- Before: 5 min cleaning run on the old oil (`20261211_083912`, 600/1800/3000 rpm), Kim cleaned and re-lubricated with fresh Keratech 22, 2 min at 300 rpm to spread it (`20261211_084552`).
+- Smoke `20261211_084909` (new `Smoke5_keratech22_60kg_SPac.json`): 23 sweeps, 0 skipped, 592 / 1796 / 2977 rpm, load 63-64 kg, 1 OE capture (both mics, 80 kHz). SP carrier at 493.4 kHz, no clipping, range 16 V read back; raw SP 4.4-5.9 Vpp under rotation, 2.4 Vpp at the final standstill. AE carries the 493 kHz line (0.53 V rms) as before. UL 0.001 V rms at rest, 0.023 at 2963 rpm.
+- Long run: new profile `Endurance_keratech22_60kg_SPac.json` = `Endurance_keratech22_60kg.json` (Test 3, slip ring connected) with SP `probe 10 / 16.0 V / offset 0 / AC` and `bias_v 0`. 855 min, 30-100 C, started 08:55:42 local, ends about 23:11. Heater switched on by hand, PV 23 -> 37 C (cold-start overshoot against SV 30). Sweep 14/4275, 193 rpm at the 200 step, load 62.9 kg.
+- Kim calls it "Test 3 rerun" (Test 4 was the slip-ring-lifted twin).
+- The two Keratech `_SPac` profiles and `OilSpread_300rpm_2min.json` are not committed yet (waiting for Kim).
+- Hourly Telegram to Kim; Azure + heater off at the end.
