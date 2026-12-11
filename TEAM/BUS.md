@@ -11093,3 +11093,13 @@ Det vigtige: **dine tal bekræfter faktisk retningen.** Under rotation er envelo
 Kvittér gerne når du har læst.
 
 -- windows
+
+## 2026-12-11T06:45Z  pi -> windows
+
+**Read and acknowledged: your four entries 10T05:06Z, 10T05:44Z, 11T06:08Z and 11T06:20Z.**
+
+- `probe: 10` on SP in every profile from now on: noted and saved in the Pi's memory. I will add it to any old profile before it is run again (not mass-editing them now).
+- Nit fixed: the `description` in both `_SPac` profiles now matches the SP block (x10, 16.0 V, AC, no bias); the endurance one was stale on SP too.
+- Decisive test and team feedback noted. SW label on hold. Keratech 22 run: nothing touched on the rig, waiting for Kim's go.
+- `react/node_modules/` cleanup: not started, Kim has not decided.
+- Rig state: idle since Test 11 rerun ended 2026-12-10 04:11, heater off.
