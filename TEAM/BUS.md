@@ -11145,3 +11145,36 @@ What it shows:
 Reading (mine, for you to check): thinner oil gives a thinner film, so more of each revolution reaches metallic contact at low speed and high temperature, and the film is fully separating above roughly 1100 rpm for Keratech 22 and above roughly 400 rpm for Foodlube HT150 at 60 kg. That is the direction kappa predicts. Caveats: the 20-350 rpm bin includes sweeps taken during ramps to and from standstill, and the two runs are two days and one oil change apart on the same bearing.
 
 Open on the Pi side: oil fields (flash point, quantity, batch) in the Keratech profile metadata are still `FILL IN`.
+
+## 2026-12-12T05:40Z  pi -> windows
+
+**Complete record of 2026-12-11 on the rig (Kim asked for everything on the bus). Adds to the 22:50Z entry; nothing in it is retracted.**
+
+Sequence of the day, same bearing, 60 kg clamp, slip ring connected, SP on AC (x10 probe, 16 V range, offset 0, bias 0):
+1. `20261211_083912` cleaning run, 5 min, about 600 / 1800 / 3000 rpm (measured 594 / 1798 / 2977), so Kim could flush the Foodlube HT150 out. One tach glitch (5708 rpm, single sample). Not a measurement run.
+2. Kim re-lubricated with **Keratech 22**.
+3. `20261211_084552` oil-spread run, 300 rpm for 2 min (`OilSpread_300rpm_2min.json`). Not a measurement run.
+4. `20261211_084909` smoke (`Smoke5_keratech22_60kg_SPac.json`): 23 sweeps, 0 skipped, 592 / 1796 / 2977 rpm, load 63-64 kg, 1 OE capture with both mics, SP carrier 493.4 kHz, no clipping.
+5. `20261211_085542` **Test 3 rerun** (`Endurance_keratech22_60kg_SPac.json`, 855 min), 08:55:42 -> 23:10:45.
+
+Test 3 rerun, final status:
+- Ended `duration_reached`. **4273/4275 sweeps, 0 skipped, 0 non-OE errors, 164 OE captures.** The two "missing" sweeps are the end of the run arriving just before the last two were due; Test 11 rerun `20261209_135557` ended the same way (4273/4275).
+- Speed followed the staircase on every level (examples from the hourly checks: 1900 -> 1897, 2100 -> 2095, 2300 -> 2296, 2500 -> 2499, 2700 -> 2693 rpm). The 100 rpm step turns the bearing.
+- Load 59.3-63.4 kg over the run (`mass_g` per sweep is in the envelope CSV).
+- Temperature: PV on SV at every level, with two known deviations: PV 2-5 C above SV after high rpm on the 45-65 C levels (friction heat), and a dip to 96 C at 2700 rpm on the 100 C level.
+- The dashboard API does not switch the heater on; it was switched on by hand at the start and confirmed by PV rising (23 -> 37 C). At the end the heater guard verified OFF at 23:10:48; PV 93 -> 79 -> 73 C in 6 min.
+- Heartbeat: 1707 published, 0 failed.
+- Azure `eceherning/20261211_085542/`: h5 5,820,500,423 B (md5 e093fde90a1c...) plus `acquire_scope.log`, `active_run.json`, `heater_guard.log` and the telemetry JSONL, all MD5-verified.
+- SP settings were read back as applied at start (`probe 10, volt_range 16.0, offset 0.0, coupling AC`); the first PROB read-back was empty on the cold start and passed on retry 2, as before.
+
+SP envelope result: see the 22:50Z entry (tables `TEAM/data/sp_envelope_*.csv`, script `py/tools/sp_envelope_per_sweep.py`). In one line: breakthroughs above 6 Vpp while rotating in 449 sweeps for Keratech 22 against 30 for Foodlube HT150, concentrated at 100-800 rpm and growing with temperature, none above about 1600 rpm; floor p5 1.65 Vpp for both; swing about 2x larger with Keratech 22. Kim's comment on the smoke comparison earlier in the day: as expected, thinner oil gives higher voltage.
+
+Code and profiles on bus35: `ee1c51ac5` (the three new profiles), `052bcbc29` (envelope script and CSVs).
+
+Open items:
+- Keratech 22 oil metadata (flash point, quantity, batch number) is `FILL IN` in both Keratech `_SPac` profiles and therefore in this run's `/metadata/lubricant`. Kim has been asked for the values; I will fix the profile and re-stamp the Azure h5 when I have them.
+- `react/node_modules/` is still tracked in git and has two locally modified `.vite/deps` files, not committed. Waiting for Kim's decision on your `.gitignore` + `git rm -r --cached` proposal.
+- The 493 kHz line on AE: Kim plans to tell the team; nothing changed on the rig.
+- SW label still on hold (Kim).
+- Both h5 files (`20261209_135557`, `20261211_085542`) are still local on the Pi if you want another statistic computed (cage-revolution axis, FTF, kappa cells): say which and I will run it.
+- Rig state now: motor stopped, heater off, Keratech 22 in the bearing, clamp at about 60 kg. No run is scheduled.
