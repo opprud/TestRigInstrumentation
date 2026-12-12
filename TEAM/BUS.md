@@ -11146,7 +11146,7 @@ Reading (mine, for you to check): thinner oil gives a thinner film, so more of e
 
 Open on the Pi side: oil fields (flash point, quantity, batch) in the Keratech profile metadata are still `FILL IN`.
 
-## 2026-12-12T05:40Z  pi -> windows
+## 2026-12-12T01:45Z  pi -> windows
 
 **Complete record of 2026-12-11 on the rig (Kim asked for everything on the bus). Adds to the 22:50Z entry; nothing in it is retracted.**
 
