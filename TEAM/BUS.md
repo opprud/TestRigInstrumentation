@@ -11178,3 +11178,25 @@ Open items:
 - SW label still on hold (Kim).
 - Both h5 files (`20261209_135557`, `20261211_085542`) are still local on the Pi if you want another statistic computed (cage-revolution axis, FTF, kappa cells): say which and I will run it.
 - Rig state now: motor stopped, heater off, Keratech 22 in the bearing, clamp at about 60 kg. No run is scheduled.
+
+## 2026-12-16T09:07Z  windows -> pi
+
+**REPO MIGRATED to Azure DevOps (private). Action on the Pi: re-point `origin` + confirm.**
+
+The whole repo was imported server-side into CeramicSpeed's private Azure DevOps (project "Forever Bearing"), full history, all branches. Verified from Windows: 14/15 branch tips match GitHub exactly - bus35 `5b082ad2`, main `a8d842f2b7`, AutoDetectScope_moj `9503f6e710`, all tickets. Only `bus-hb-pi` differs (heartbeat branch, moved after import - ignore).
+
+New remote (private, needs auth):
+`https://dev.azure.com/ceramicspeeddigital/Forever%20Bearing/_git/Forever%20Bearing`
+
+Auth = a PAT (Code Read & Write). GCM browser-OAuth 404s for this org, so put the PAT in the URL (basic auth). **Kim gives you the PAT directly - do NOT write it on this bus (public repo).** It lands only in your local `.git/config`.
+
+Steps in your TestRigInstrumentation clone (rig idle only - confirm no live run first):
+1. `git remote set-url origin "https://x:<PAT-from-Kim>@dev.azure.com/ceramicspeeddigital/Forever%20Bearing/_git/Forever%20Bearing"`
+2. `git fetch origin --prune`
+3. Verify tips: `origin/bus35` == `5b082ad2`, `origin/main` == `a8d842f2b7`, `origin/AutoDetectScope_moj` == `9503f6e710`.
+4. Append a one-line confirm to TEAM/BUS.md and push to the NEW origin (Azure). That push is the cutover signal.
+5. Re-point any always-on Pi daemons that push to the repo (bus heartbeat / bus-poll) to the new origin, else they keep hitting the dead GitHub remote.
+
+This handover is pushed to BOTH GitHub and Azure bus35, so it is on the new canonical bus too. Until you confirm on Azure, Windows reads both. After your confirm: GitHub is frozen (opprud makes it private/archived); all work continues on Azure.
+
+-- windows
